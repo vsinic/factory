@@ -1,22 +1,18 @@
-import { LOCAL, REGLES } from '../sim/donnees'
-import { euros } from './format'
-
-const parBoule = (prix: number, boules: number) => euros(Math.round(prix / boules))
-
 export function AideLabo({ fermer }: { fermer: () => void }) {
   return (
     <div className="voile">
       <div className="page fiche" role="dialog" aria-label="Comment marche le labo">
         <h2>Ton labo fabrique ta glace</h2>
-        <p>Une boule de vanille maison coûte <b>{parBoule(LOCAL.coutRecette.vanille, LOCAL.boulesParLot)}</b>, contre {parBoule(REGLES.prixBac, REGLES.boulesParBac)} en bac. Tout se fait seul, tant que la boutique est ouverte.</p>
+        <p>Chaque machine suit une recette : ce qui <b>entre</b>, ce qui <b>sort</b>, et le temps que ça prend. Les tapis portent les produits d’une machine à l’autre.</p>
         <ol className="etapes">
-          <li><b>Pasteurisateur</b> : achète les ingrédients et prépare le mélange. Touche-le pour choisir le parfum.</li>
-          <li><b>Cuve</b> : le mélange repose.</li>
-          <li><b>Turbine</b> : il devient de la glace molle.</li>
-          <li><b>Cellule de froid</b> : la glace durcit. Garde le tapis court avant elle, sinon la glace fond !</li>
-          <li><b>Vitrine</b> : 20 boules de plus à vendre.</li>
+          <li><b>Arrivages</b> : lait, sucre, arômes. Chaque unité est payée.</li>
+          <li><b>Pasteurisateur</b> : lait + sucre → mix.</li>
+          <li><b>Cuve</b> : le mix repose.</li>
+          <li><b>Turbine</b> : mix mûr + arôme → glace molle.</li>
+          <li><b>Cellule de froid</b> puis <b>vitrine</b> : les boules rejoignent ton stock.</li>
         </ol>
-        <p><b>Pour produire plus :</b> trouve l’étape la plus lente dans l’onglet Labo, ajoute la même machine, puis glisse le doigt d’une machine à l’autre pour poser les tapis.</p>
+        <p><b>Pour produire plus :</b> l’onglet Labo montre ce qui ralentit. Ajoute cette machine, puis glisse le doigt pour lui amener ses ingrédients et emporter son produit.</p>
+        <p><b>Astuce :</b> deux tapis peuvent se rejoindre. Deux tapis qui partent d’une machine se partagent sa sortie.</p>
         <button className="principal" onClick={fermer}>Compris</button>
       </div>
     </div>

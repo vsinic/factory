@@ -8,7 +8,7 @@ import { euros } from './format'
 import { Objectif } from './Objectif'
 
 export function Soir() {
-  const { etat, local } = usePartie()
+  const { etat } = usePartie()
   const agir = useMagasin(s => s.agir)
   const j = etat.journee
   if (!j) return null
@@ -20,7 +20,6 @@ export function Soir() {
     ['Réputation', `${Math.round(etat.reputation)} / 100`],
   ]
   if (c) lignes.splice(1, 0, ['dont boutique', euros(j.recette)], ['dont camionnette', euros(c.recette)])
-  if (etat.chapitre === 2) lignes.push(['Lots fondus cet été', local.lotsFondus])
   return (
     <>
       <h2>Bilan du jour</h2>

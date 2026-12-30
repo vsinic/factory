@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { creerPartie, minute, type Partie } from '../sim/partie'
+import { completerLocal } from '../sim/migration'
 import { completer } from '../sim/quotidien'
 import { apercevoir, detecter } from './messages'
 import { ecrire } from './sauvegarde'
@@ -55,6 +56,7 @@ export const useMagasin = create<Magasin>()((set, get) => {
     },
     remplacer: partie => {
       completer(partie.etat) // partie commencée avec une ancienne version du jeu
+      completerLocal(partie)
       set(s => ({ partie, version: s.version + 1, vitesse: 1 }))
     },
     nouvelle: graine => {

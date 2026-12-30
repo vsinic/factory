@@ -8,6 +8,19 @@ import { centre } from './repere'
 export const COULEUR_PARFUM = { vanille: '#fff1b8', fraise: '#ffb3c1', chocolat: '#a9764f', citron: '#ffe45c', caramel: '#d98e3f', pistache: '#a8d86e' } as const
 
 const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
+  lait(g) {
+    cylindre(g, 0.34, 0.34, 0.8, '#f4f7fb', 0, 0.5, 0, ACIER)
+    cylindre(g, 0.18, 0.34, 0.2, '#f4f7fb', 0, 1, 0, ACIER)
+    cylindre(g, 0.36, 0.36, 0.14, '#6fb3e0', 0, 0.55, 0)
+  },
+  sucre(g) {
+    boite(g, 0.7, 0.75, 0.7, '#d9b98a', 0, 0.45, 0, 0.16)
+    boite(g, 0.5, 0.14, 0.5, '#ffffff', 0, 0.88, 0, 0.05)
+  },
+  arome(g) {
+    boite(g, 0.8, 0.5, 0.8, '#b98457', 0, 0.3, 0, 0.06)
+    ;['#ffb3c1', '#a9764f', '#ffe45c'].forEach((c, i) => boule(g, 0.17, c, -0.2 + i * 0.2, 0.62, i === 1 ? 0.14 : -0.1))
+  },
   pasteurisateur(g) {
     cylindre(g, 0.85, 0.85, 1.4, '#d9dee6', 0, 0.8, 0, ACIER)
     boule(g, 0.85, '#d9dee6', 0, 1.5, 0, ACIER).scale.y = 0.4
@@ -41,7 +54,7 @@ const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
   },
 }
 
-const HAUTEUR: Record<TypeMachine, number> = { pasteurisateur: 2.25, cuve: 1.6, turbine: 1.8, froid: 2, vitrine: 0 }
+const HAUTEUR: Record<TypeMachine, number> = { lait: 1.35, sucre: 1.2, arome: 1.05, pasteurisateur: 2.25, cuve: 1.6, turbine: 1.8, froid: 2, vitrine: 0 }
 const voyant = (c: string) => mat(c, { emissive: c, emissiveIntensity: 0.9 })
 
 class Modele {

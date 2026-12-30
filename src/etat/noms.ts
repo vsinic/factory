@@ -1,11 +1,17 @@
-import type { Lieu, Meteo, TypeMachine } from '../sim/types'
+import type { Lieu, Meteo, Stade, TypeMachine } from '../sim/types'
 
 export const NOM_MACHINE: Record<TypeMachine, string> = {
+  lait: 'Arrivage de lait',
+  sucre: 'Arrivage de sucre',
+  arome: 'Arrivage d’arômes',
   pasteurisateur: 'Pasteurisateur',
   cuve: 'Cuve',
   turbine: 'Turbine',
   froid: 'Cellule de froid',
   vitrine: 'Vitrine',
+}
+export const NOM_PRODUIT: Record<Stade, string> = {
+  lait: 'lait', sucre: 'sucre', arome: 'arôme', mix: 'mix', mur: 'mix mûr', glace: 'glace molle', bac: 'glace dure',
 }
 export const NOM_METEO: Record<Meteo, string> = {
   canicule: 'Canicule', soleil: 'Soleil', nuageux: 'Nuageux', orage: 'Orage',

@@ -1,19 +1,20 @@
 import { useChantier } from '../etat/chantier'
 import { useMagasin, usePartie } from '../etat/magasin'
-import { NOM_MACHINE } from '../etat/noms'
+import { NOM_MACHINE, NOM_PRODUIT } from '../etat/noms'
 import { connus } from '../sim/camion'
-import { LOCAL } from '../sim/donnees'
+import { LOCAL, MACHINES } from '../sim/donnees'
 import { duree, entretenir } from '../sim/local'
 import { peutProduire, type Partie } from '../sim/partie'
-import type { Machine } from '../sim/types'
+import type { Machine, Stade } from '../sim/types'
 import { euros, majuscule } from './format'
+import { cadences, recette } from './recette'
 
 function etatMachine(m: Machine): string {
+  if (m.sortie.length && !m.enCours) return 'A fini, mais aucun tapis libre ne part d’elle.'
   if (m.panne > 0) return `En panne encore ${m.panne} min.`
   if (m.type === 'vitrine') return 'Les bacs qui arrivent ici sont prêts à vendre.'
-  if (m.enCours) return `${majuscule(m.enCours.parfum)}, encore ${m.reste} min.`
-  if (m.sortie) return 'A fini, mais aucun tapis libre à côté pour poser le lot.'
-  return 'Attend du travail.'
+  if (m.enCours) return `En train de fabriquer, encore ${m.reste} min.`
+  return 'Attend ses ingrédients.'
 }
 
 export function FicheMachine() {
@@ -24,18 +25,24 @@ export function FicheMachine() {
   if (!m) return null
   const surMachine = (f: (p: Partie, x: Machine) => boolean | void) =>
     agir(p => { const x = p.local.machines.find(y => y.id === id); return x ? f(p, x) : false })
+  const c = cadences(etat, m.type)
+  const attente = (Object.keys(MACHINES[m.type].entrees) as Stade[]).map(s => `${m.entrees[s] ?? 0} ${NOM_PRODUIT[s]}`).join(', ')
   return (
     <div className="page fiche" role="dialog" aria-label={NOM_MACHINE[m.type]}>
       <h2>{NOM_MACHINE[m.type]}</h2>
+      <p><b>{recette(etat, m.type)}</b></p>
+      {c.entre && <p className="note">Entre : {c.entre}</p>}
+      {c.sort && <p className="note">Sort : {c.sort}. Rendement : {Math.round(m.rendement * 100)} %</p>}
       <p>{etatMachine(m)}</p>
+      {attente && <p className="note">En attente : {attente}</p>}
       {m.enCours && <progress max={duree(etat, m.type)} value={duree(etat, m.type) - m.reste} />}
-      {m.type === 'pasteurisateur' && (
+      {m.type === 'arome' && (
         <>
-          <h3>Parfum des prochains lots</h3>
+          <h3>Parfum livré</h3>
           <div className="choix">
             {connus(etat).map(p => (
               <button key={p} className="secondaire" aria-pressed={m.recette === p} disabled={!peutProduire(etat, p)} onClick={() => surMachine((_, x) => { x.recette = p })}>
-                {majuscule(p)}<small>{peutProduire(etat, p) ? `${euros(LOCAL.coutRecette[p])} le lot` : 'page tachée'}</small>
+                {majuscule(p)}<small>{peutProduire(etat, p) ? `${euros(LOCAL.prixArome[p])} l’arôme` : 'page tachée'}</small>
               </button>
             ))}
           </div>

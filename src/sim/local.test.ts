@@ -1,44 +1,65 @@
 import { describe, expect, it } from 'vitest'
+import { analyser } from './analyse'
 import { nouvellePartie } from './camion'
-import { installerLigneDeDepart, minuteLocal, nouveauLocal, poserMachine, poserTapis } from './local'
+import { ETAPES } from './etapes'
+import { installerLigneDeDepart, minuteLocal, nouveauLocal, poserTapis } from './local'
+import { completerLocal } from './migration'
 import type { Etat, Local } from './types'
 
+const depart = () => {
+  const e = nouvellePartie(1); const l = nouveauLocal()
+  installerLigneDeDepart(e, l)
+  e.argent = 10_000_000
+  e.stock.vanille = 0
+  return { e, l }
+}
 const jouer = (e: Etat, l: Local, minutes: number) => { for (let i = 0; i < minutes; i++) minuteLocal(e, l) }
+/** Boules produites sur 300 minutes, une fois la chaîne remplie. */
+const cadence = (e: Etat, l: Local) => {
+  jouer(e, l, 100)
+  e.stock.vanille = 0
+  jouer(e, l, 300)
+  return e.stock.vanille / 300
+}
 
 describe('labo', () => {
-  it('la ligne de départ pose bien 5 machines et 4 tapis', () => {
-    const e = nouvellePartie(1); const l = nouveauLocal(); installerLigneDeDepart(e, l)
-    expect(l.machines.length).toBe(5)
-    expect(l.tapis.length).toBe(4)
+  it('la ligne offerte est bien reliée, et la cuve la ralentit', () => {
+    const { e, l } = depart()
+    expect(analyser(e, l)).toEqual({ malReliees: [], bouches: false, boulesParMinute: 1 / 3, goulot: 'cuve' })
   })
-  it('produit de la glace à la vanille en une journée', () => {
-    const e = nouvellePartie(1); const l = nouveauLocal(); installerLigneDeDepart(e, l)
-    e.argent = 100000
-    jouer(e, l, 600)
-    console.log('boules en une journée :', e.stock.vanille, 'lots fondus :', l.lotsFondus)
-    expect(e.stock.vanille).toBeGreaterThanOrEqual(120)
-    expect(l.lotsFondus).toBe(0)
+  it('elle produit ce que l’analyse annonce', () => {
+    const { e, l } = depart()
+    expect(cadence(e, l)).toBeCloseTo(1 / 3, 1)
   })
-  it('une glace molle qui fait un long détour fond', () => {
-    const e = nouvellePartie(1); const l = nouveauLocal()
-    e.argent = 10_000_000; e.meteo = 'canicule'
-    poserMachine(e, l, 'turbine', 0, 0)
-    for (let x = 2; x < 12; x++) poserTapis(e, l, x, 0, x === 11 ? 'S' : 'E')
-    for (let x = 11; x > 0; x--) poserTapis(e, l, x, 1, 'O')
-    l.machines[0].enCours = { stade: 'mur', parfum: 'vanille', fraicheur: 0, age: 0 }
-    l.machines[0].reste = 1
-    jouer(e, l, 60)
-    expect(l.lotsFondus).toBe(1)
+  it('une 2e cuve en parallèle déplace le goulot vers la turbine', () => {
+    const p = ETAPES.find(x => x.id === 'grandlabo')!.creer(1)
+    expect(analyser(p.etat, p.local)).toMatchObject({ malReliees: [], boulesParMinute: 0.5, goulot: 'turbine' })
+    p.etat.competences = []
+    p.etat.stock.vanille = 0
+    p.etat.argent = 10_000_000
+    expect(cadence(p.etat, p.local)).toBeCloseTo(0.5, 1)
   })
-  it('une 2e cuve en parallèle augmente la production', () => {
-    const e = nouvellePartie(1); const l = nouveauLocal(); installerLigneDeDepart(e, l)
-    e.argent = 10_000_000
-    expect(poserMachine(e, l, 'cuve', 3, 2)).toBe(true)
-    for (let x = 0; x < 3; x++) poserTapis(e, l, x, 2, 'E')
-    for (let y = 2; y >= 1; y--) poserTapis(e, l, 5, y, 'N')
-    const boules: number[] = []
-    for (let j = 0; j < 2; j++) { e.stock.vanille = 0; jouer(e, l, 600); boules.push(e.stock.vanille) }
-    console.log('boules avec 2 cuves :', boules)
-    expect(boules[1]).toBeGreaterThan(280)
+  it('chaque unité d’arrivage est payée, et rien ne tourne sans argent', () => {
+    const { e, l } = depart()
+    e.argent = 0
+    jouer(e, l, 100)
+    expect(e.stock.vanille).toBe(0)
+    expect(e.argent).toBe(0)
+  })
+  it('un tapis qui ne mène nulle part est signalé bouché', () => {
+    const { e, l } = depart()
+    l.machines = l.machines.filter(m => m.type !== 'cuve')
+    poserTapis(e, l, 6, 1, 'N')
+    l.tapis.find(t => t.x === 6 && t.y === 1)!.lot = { stade: 'mix', parfum: 'vanille', age: 0 }
+    expect(analyser(e, l)).toMatchObject({ bouches: true, goulot: null })
+  })
+  it('un ancien local est remplacé par la nouvelle ligne, le surplus remboursé', () => {
+    const p = ETAPES.find(x => x.id === 'local')!.creer(1)
+    p.local = { machines: [{ type: 'pasteurisateur' }, { type: 'cuve' }, { type: 'cuve' }, { type: 'turbine' }, { type: 'froid' }, { type: 'vitrine' }], tapis: [1, 2, 3, 4] } as unknown as Local
+    const argent = p.etat.argent
+    completerLocal(p)
+    expect(p.local.version).toBe(2)
+    expect(p.etat.argent).toBe(argent + 100000)
+    expect(analyser(p.etat, p.local).goulot).toBe('cuve')
   })
 })

@@ -76,7 +76,7 @@ export class Monde {
     this.clients.actualiser(etat)
     if (etat.chapitre === 2) {
       this.machines.actualiser(local, etat)
-      this.tapis.actualiser(local, etat)
+      this.tapis.actualiser(local)
     }
     const minute = etat.journee?.minute ?? -1
     if (minute !== this.minute) {

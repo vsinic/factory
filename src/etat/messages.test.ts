@@ -14,5 +14,4 @@ it('prêt, alerte et fonte', () => {
   const avant = { ...base, phase: 'soir' as const }
   expect(detecter(avant, { ...base, argent: base.argent + 5000 })).toEqual(['Mamie Jeanne te prête 50 €.'])
   expect(detecter(base, { ...base, alertes: [{ id: 3, type: 'turbine' }] })).toEqual(['Turbine : un bruit bizarre…'])
-  expect(detecter(base, { ...base, fondus: 1 })).toEqual(['Un lot a fondu !'])
 })

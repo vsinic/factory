@@ -6,11 +6,8 @@ import { tirer } from './rng'
 import type { Dir, Etat, Local, Lot, Machine, Stade, Tapis, TypeMachine } from './types'
 
 export const PAS: Record<Dir, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }
-/** Ce que chaque machine accepte en entrée. null : le pasteurisateur ne prend rien sur les tapis. */
-export const ENTREE: Record<TypeMachine, Stade | null> = { pasteurisateur: null, cuve: 'mix', turbine: 'mur', froid: 'molle', vitrine: 'bac' }
-export const PRODUIT: Record<TypeMachine, Stade> = { pasteurisateur: 'mix', cuve: 'mur', turbine: 'molle', froid: 'bac', vitrine: 'bac' }
 
-export const nouveauLocal = (): Local => ({ machines: [], tapis: [], prochainId: 1, lotsFondus: 0 })
+export const nouveauLocal = (): Local => ({ version: 2, machines: [], tapis: [], prochainId: 1 })
 
 export function machineEn(l: Local, x: number, y: number): Machine | undefined {
   return l.machines.find(m => x >= m.x && x < m.x + MACHINES[m.type].l && y >= m.y && y < m.y + MACHINES[m.type].h)
@@ -28,7 +25,7 @@ export function poserMachine(e: Etat, l: Local, type: TypeMachine, x: number, y:
   const d = MACHINES[type]
   if (e.argent < d.prix || !libre(l, x, y, d.l, d.h)) return false
   e.argent -= d.prix
-  l.machines.push({ id: l.prochainId++, type, x, y, reste: 0, enCours: null, sortie: null, recette: 'vanille', alerte: false, panne: 0 })
+  l.machines.push({ id: l.prochainId++, type, x, y, entrees: {}, aromes: [], reste: 0, enCours: null, sortie: [], recette: 'vanille', rendement: 0, alerte: false, panne: 0 })
   return true
 }
 
@@ -51,25 +48,32 @@ export function demolir(e: Etat, l: Local, x: number, y: number): boolean {
   return false
 }
 
-/** La ligne offerte avec le local : pasteurisateur → cuve → turbine → froid → vitrine. */
+/** La ligne offerte avec le local : trois arrivages, puis pasteurisateur → cuve → turbine → froid → vitrine. */
 export function installerLigneDeDepart(e: Etat, l: Local): void {
   const argent = e.argent
   e.argent = 10_000_000
-  poserMachine(e, l, 'pasteurisateur', 0, 0)
-  poserTapis(e, l, 2, 0, 'E')
-  poserMachine(e, l, 'cuve', 3, 0)
-  poserTapis(e, l, 5, 0, 'E')
-  poserMachine(e, l, 'turbine', 6, 0)
-  poserTapis(e, l, 8, 0, 'E')
-  poserMachine(e, l, 'froid', 9, 0)
-  poserTapis(e, l, 11, 0, 'S')
-  poserMachine(e, l, 'vitrine', 9, 1)
+  const tapis = (x: number, y: number, dir: Dir) => poserTapis(e, l, x, y, dir)
+  poserMachine(e, l, 'lait', 0, 1)
+  tapis(1, 1, 'E'); tapis(2, 1, 'E')
+  poserMachine(e, l, 'sucre', 0, 4)
+  tapis(1, 4, 'E'); tapis(2, 4, 'E'); tapis(3, 4, 'N'); tapis(3, 3, 'N')
+  poserMachine(e, l, 'pasteurisateur', 3, 1)
+  tapis(5, 1, 'E'); tapis(6, 1, 'E')
+  poserMachine(e, l, 'cuve', 7, 1)
+  tapis(7, 3, 'S'); tapis(7, 4, 'S')
+  poserMachine(e, l, 'turbine', 7, 5)
+  poserMachine(e, l, 'arome', 10, 5)
+  tapis(9, 5, 'O')
+  tapis(7, 6, 'S'); tapis(7, 7, 'O'); tapis(6, 7, 'O')
+  poserMachine(e, l, 'froid', 4, 7)
+  tapis(3, 7, 'O')
+  poserMachine(e, l, 'vitrine', 0, 7)
   e.argent = argent
 }
 
 export function duree(e: Etat, type: TypeMachine): number {
-  if (type === 'turbine' && e.competences.includes('labo1')) return 15
-  if (type === 'cuve' && e.competences.includes('labo2')) return 45
+  if (type === 'turbine' && e.competences.includes('labo1')) return 3
+  if (type === 'cuve' && e.competences.includes('labo2')) return 2
   return MACHINES[type].duree
 }
 
@@ -84,78 +88,97 @@ export function voisines(m: Machine): [number, number][] {
   return c
 }
 
+/**
+ * Les tapis qui partent de la machine : à côté d'elle, sans revenir vers elle. Un tapis qui ne fait que
+ * longer la machine (alimenté par un autre, et pas tourné vers l'extérieur) n'en fait pas partie.
+ */
+export function departs(l: Local, m: Machine): Tapis[] {
+  const trouves: Tapis[] = []
+  for (const [x, y] of voisines(m)) {
+    const t = tapisEn(l, x, y)
+    if (!t) continue
+    const [dx, dy] = PAS[t.dir]
+    if (machineEn(l, x + dx, y + dy) === m) continue
+    const dehors = machineEn(l, x - dx, y - dy) === m
+    if (!dehors && l.tapis.some(a => a.x + PAS[a.dir][0] === x && a.y + PAS[a.dir][1] === y)) continue
+    trouves.push(t)
+  }
+  return trouves
+}
+
 function accepte(e: Etat, m: Machine, lot: Lot): boolean {
-  if (ENTREE[m.type] !== lot.stade || m.panne > 0) return false
-  if (m.type === 'vitrine') return stockTotal(e) + LOCAL.boulesParLot <= capacite(e, 2)
-  return !m.enCours && !m.sortie
+  const besoin = MACHINES[m.type].entrees[lot.stade]
+  if (!besoin || m.panne > 0) return false
+  if (m.type === 'vitrine') return stockTotal(e) < capacite(e, 2)
+  return (m.entrees[lot.stade] ?? 0) < besoin * 2
 }
 
 function donner(e: Etat, m: Machine, lot: Lot) {
-  if (m.type === 'vitrine') { e.stock[lot.parfum] += LOCAL.boulesParLot; return }
-  m.enCours = lot
+  if (m.type === 'vitrine') { e.stock[lot.parfum]++; return }
+  m.entrees[lot.stade] = (m.entrees[lot.stade] ?? 0) + 1
+  if (lot.stade === 'arome') m.aromes.push(lot.parfum)
+}
+
+/** Les tapis avancent d'une case. On repasse tant que quelque chose bouge : une file pleine avance d'un bloc. */
+function avancer(e: Etat, l: Local): void {
+  const bouges = new Set<Tapis>()
+  let encore = true
+  while (encore) {
+    encore = false
+    for (const t of l.tapis) {
+      if (!t.lot || bouges.has(t)) continue
+      const [dx, dy] = PAS[t.dir]
+      const m = machineEn(l, t.x + dx, t.y + dy)
+      const suivant = m ? undefined : tapisEn(l, t.x + dx, t.y + dy)
+      if (m && accepte(e, m, t.lot)) donner(e, m, t.lot)
+      else if (suivant && !suivant.lot) {
+        suivant.lot = { ...t.lot, age: 0 }
+        bouges.add(suivant)
+      } else continue
+      t.lot = null
+      encore = true
+    }
+  }
+  for (const t of l.tapis) if (t.lot && !bouges.has(t)) t.lot.age++
+}
+
+/** Ce que coûte une unité sortie d'un arrivage. */
+export const coutArrivage = (m: Machine): number =>
+  m.type === 'lait' ? LOCAL.prixLait : m.type === 'sucre' ? LOCAL.prixSucre : m.type === 'arome' ? LOCAL.prixArome[m.recette] : 0
+
+/** Lance un cycle si les ingrédients sont là et que la sortie n'est pas encombrée. */
+function lancer(e: Etat, m: Machine): void {
+  const { entrees, produit, quantite } = MACHINES[m.type]
+  if (!produit || m.enCours || m.sortie.length >= quantite) return
+  const besoins = Object.entries(entrees) as [Stade, number][]
+  if (besoins.some(([s, n]) => (m.entrees[s] ?? 0) < n) || e.argent < coutArrivage(m)) return
+  e.argent -= coutArrivage(m)
+  for (const [s, n] of besoins) m.entrees[s] = (m.entrees[s] ?? 0) - n
+  const parfum = entrees.arome ? m.aromes.shift() ?? 'vanille' : m.recette
+  m.enCours = { stade: produit, parfum, age: 0 }
   m.reste = duree(e, m.type)
 }
 
-/** Avance le labo d'UNE minute. Ordre fixe : machines, sorties, fraîcheur, tapis. */
+/** Avance le labo d'UNE minute. Ordre fixe : fins de cycle, tapis, sorties, nouveaux cycles. */
 export function minuteLocal(e: Etat, l: Local): void {
-  // 1. les machines travaillent
   for (const m of l.machines) {
     if (m.panne > 0) { m.panne--; continue }
-    if (m.enCours) {
-      m.reste--
-      if (m.reste <= 0) {
-        m.sortie = { stade: PRODUIT[m.type], parfum: m.enCours.parfum, fraicheur: LOCAL.fraicheur[e.meteo], age: 0 }
-        m.enCours = null
-        m.reste = 0
-      }
-    } else if (m.type === 'pasteurisateur' && !m.sortie && e.argent >= LOCAL.coutRecette[m.recette]) {
-      e.argent -= LOCAL.coutRecette[m.recette]
-      m.enCours = { stade: 'mix', parfum: m.recette, fraicheur: 0, age: 0 }
-      m.reste = duree(e, m.type)
-    }
+    if (!m.enCours) continue
+    m.reste--
+    if (m.reste > 0) continue
+    for (let i = 0; i < MACHINES[m.type].quantite; i++) m.sortie.push({ ...m.enCours })
+    m.enCours = null
+    m.reste = 0
   }
-  // 2. les produits finis montent sur un tapis voisin qui ne revient pas vers la machine
+  avancer(e, l)
+  if (e.competences.includes('labo3')) avancer(e, l)
   for (const m of l.machines) {
-    if (!m.sortie) continue
-    for (const [x, y] of voisines(m)) {
-      const t = tapisEn(l, x, y)
-      if (!t || t.lot) continue
-      const [dx, dy] = PAS[t.dir]
-      if (machineEn(l, x + dx, y + dy) === m) continue
-      t.lot = m.sortie
-      m.sortie = null
-      break
-    }
+    const t = m.sortie.length ? departs(l, m).find(d => !d.lot) : undefined
+    if (t) t.lot = m.sortie.shift()!
   }
-  // 3. seule la glace molle fond (sur un tapis ou en attente de tapis)
-  const fondre = (lot: Lot | null): Lot | null => {
-    if (!lot || lot.stade !== 'molle') return lot
-    lot.fraicheur--
-    if (lot.fraicheur > 0) return lot
-    l.lotsFondus++
-    return null
-  }
-  for (const m of l.machines) m.sortie = fondre(m.sortie)
-  for (const t of l.tapis) t.lot = fondre(t.lot)
-  // 4. les tapis avancent
-  const delai = e.competences.includes('labo3') ? 1 : LOCAL.minutesParCase
-  const recus = new Set<Tapis>()
-  for (const t of l.tapis) {
-    if (!t.lot || recus.has(t)) continue
-    t.lot.age++
-    if (t.lot.age < delai) continue
-    const [dx, dy] = PAS[t.dir]
-    const m = machineEn(l, t.x + dx, t.y + dy)
-    if (m) {
-      if (accepte(e, m, t.lot)) { donner(e, m, t.lot); t.lot = null }
-      continue
-    }
-    const suivant = tapisEn(l, t.x + dx, t.y + dy)
-    if (suivant && !suivant.lot) {
-      suivant.lot = { ...t.lot, age: 0 }
-      t.lot = null
-      recus.add(suivant)
-    }
+  for (const m of l.machines) {
+    if (m.panne === 0) lancer(e, m)
+    if (m.type !== 'vitrine') m.rendement += ((m.enCours ? 1 : 0) - m.rendement) / 30
   }
 }
 

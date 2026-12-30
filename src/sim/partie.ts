@@ -49,9 +49,8 @@ export function acheterLocal({ etat, local }: Partie): boolean {
 
 export function commencerEte({ etat, local }: Partie): void {
   if (etat.phase !== 'hiver') return
-  for (const m of local.machines) Object.assign(m, { reste: 0, enCours: null, sortie: null, alerte: false, panne: 0 })
+  for (const m of local.machines) Object.assign(m, { entrees: {}, aromes: [], reste: 0, enCours: null, sortie: [], rendement: 0, alerte: false, panne: 0 })
   for (const t of local.tapis) t.lot = null
-  local.lotsFondus = 0
   eteSuivant(etat)
 }
 

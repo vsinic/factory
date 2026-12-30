@@ -9,7 +9,6 @@ export interface Apercu {
   argent: number
   stock: Partial<Record<Parfum, number>>
   alertes: { id: number; type: TypeMachine }[]
-  fondus: number
 }
 
 export function apercevoir({ etat, local }: Partie): Apercu {
@@ -18,7 +17,6 @@ export function apercevoir({ etat, local }: Partie): Apercu {
     argent: etat.argent,
     stock: { ...etat.stock },
     alertes: local.machines.filter(m => m.alerte).map(m => ({ id: m.id, type: m.type })),
-    fondus: local.lotsFondus,
   }
 }
 
@@ -34,6 +32,5 @@ export function detecter(avant: Apercu, apres: Apercu): string[] {
   for (const a of apres.alertes) {
     if (!avant.alertes.some(b => b.id === a.id)) textes.push(`${NOM_MACHINE[a.type]} : un bruit bizarre…`)
   }
-  if (apres.fondus > avant.fondus) textes.push('Un lot a fondu !')
   return textes
 }

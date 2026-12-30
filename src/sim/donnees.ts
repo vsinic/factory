@@ -1,5 +1,5 @@
 // Tous les nombres du jeu. Pour équilibrer, on change CE fichier et rien d'autre.
-import type { IdAmelioration, IdEvenement, IdSalarie, Lieu, Meteo, Parfum, TypeMachine } from './types'
+import type { IdAmelioration, IdEvenement, IdSalarie, Lieu, Meteo, Parfum, Stade, TypeMachine } from './types'
 
 export const PARFUMS: Parfum[] = ['vanille', 'fraise', 'chocolat', 'citron', 'caramel', 'pistache']
 
@@ -47,21 +47,31 @@ export const METEO: Record<Meteo, { facteur: number; chance: number; temperature
   orage: { facteur: 0.3, chance: 0.1, temperature: 19 },
 }
 
-export const MACHINES: Record<TypeMachine, { l: number; h: number; duree: number; prix: number }> = {
-  pasteurisateur: { l: 2, h: 2, duree: 30, prix: 150000 },
-  cuve: { l: 2, h: 2, duree: 60, prix: 100000 },
-  turbine: { l: 2, h: 1, duree: 20, prix: 200000 },
-  froid: { l: 2, h: 1, duree: 30, prix: 150000 },
-  vitrine: { l: 3, h: 1, duree: 0, prix: 80000 },
+/** `duree` : minutes par cycle. `entrees` → `quantite` × `produit`. */
+export interface ModeleMachine {
+  l: number; h: number; duree: number; prix: number
+  entrees: Partial<Record<Stade, number>>; produit: Stade | null; quantite: number
 }
+export const MACHINES: Record<TypeMachine, ModeleMachine> = {
+  lait: { l: 1, h: 1, duree: 1, prix: 30000, entrees: {}, produit: 'lait', quantite: 1 },
+  sucre: { l: 1, h: 1, duree: 2, prix: 20000, entrees: {}, produit: 'sucre', quantite: 1 },
+  arome: { l: 1, h: 1, duree: 2, prix: 30000, entrees: {}, produit: 'arome', quantite: 1 },
+  pasteurisateur: { l: 2, h: 2, duree: 2, prix: 150000, entrees: { lait: 2, sucre: 1 }, produit: 'mix', quantite: 2 },
+  cuve: { l: 2, h: 2, duree: 3, prix: 100000, entrees: { mix: 1 }, produit: 'mur', quantite: 1 },
+  turbine: { l: 2, h: 1, duree: 4, prix: 200000, entrees: { mur: 2, arome: 1 }, produit: 'glace', quantite: 2 },
+  froid: { l: 2, h: 1, duree: 2, prix: 150000, entrees: { glace: 1 }, produit: 'bac', quantite: 1 },
+  vitrine: { l: 3, h: 1, duree: 0, prix: 80000, entrees: { bac: 1 }, produit: null, quantite: 0 },
+}
+
+/** Combien d'unités de chaque produit il faut pour une boule. */
+export const PAR_BOULE: Record<Stade, number> = { lait: 1, sucre: 0.5, arome: 0.5, mix: 1, mur: 1, glace: 1, bac: 1 }
 
 export const LOCAL = {
   largeur: 12,
   hauteur: 10,
-  boulesParLot: 20,
-  minutesParCase: 2,
-  fraicheur: { canicule: 20, soleil: 30, nuageux: 35, orage: 35 } as Record<Meteo, number>,
-  coutRecette: { vanille: 640, fraise: 740, chocolat: 540, citron: 560, caramel: 660, pistache: 860 } as Record<Parfum, number>,
+  prixLait: 8,
+  prixSucre: 6,
+  prixArome: { vanille: 42, fraise: 62, chocolat: 22, citron: 26, caramel: 46, pistache: 86 } as Record<Parfum, number>,
   prixTapis: 1000,
   chanceAlerte: 0.05,
   dureePanne: 180,
@@ -70,9 +80,9 @@ export const LOCAL = {
 
 export interface Competence { id: string; nom: string; cout: number; requiert: string | null; effet: string }
 export const COMPETENCES: Competence[] = [
-  { id: 'labo1', nom: 'Turbine nerveuse', cout: 2, requiert: null, effet: 'Turbine : 15 min au lieu de 20' },
-  { id: 'labo2', nom: 'Cuve isolée', cout: 3, requiert: 'labo1', effet: 'Cuve : 45 min au lieu de 60' },
-  { id: 'labo3', nom: 'Tapis motorisés', cout: 4, requiert: 'labo2', effet: 'Tapis : 1 case par minute' },
+  { id: 'labo1', nom: 'Turbine nerveuse', cout: 2, requiert: null, effet: 'Turbine : 3 min par cycle au lieu de 4' },
+  { id: 'labo2', nom: 'Cuve isolée', cout: 3, requiert: 'labo1', effet: 'Cuve : 2 min par cycle au lieu de 3' },
+  { id: 'labo3', nom: 'Tapis motorisés', cout: 4, requiert: 'labo2', effet: 'Tapis : 2 cases par minute' },
   { id: 'vente1', nom: 'Coup de cuillère', cout: 2, requiert: null, effet: 'Service : 2 min au lieu de 3' },
   { id: 'vente2', nom: 'Grand auvent', cout: 3, requiert: 'vente1', effet: 'File : 9 clients au lieu de 6' },
   { id: 'vente3', nom: 'Banc à l’ombre', cout: 4, requiert: 'vente2', effet: 'Patience : 25 min au lieu de 15' },

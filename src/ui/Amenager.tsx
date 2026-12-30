@@ -4,6 +4,7 @@ import { NOM_MACHINE } from '../etat/noms'
 import { LOCAL, MACHINES } from '../sim/donnees'
 import type { Dir, TypeMachine } from '../sim/types'
 import { euros } from './format'
+import { recette } from './recette'
 
 // à l'écran, la vue est tournée : l'est de la grille part vers le bas à droite
 const FLECHES: [Dir, string, string][] = [['O', '↖', 'haut gauche'], ['N', '↗', 'haut droite'], ['S', '↙', 'bas gauche'], ['E', '↘', 'bas droite']]
@@ -12,11 +13,14 @@ const AIDE: Record<'tapis' | 'demolir', string> = {
   demolir: 'Touche un tapis ou une machine : la moitié du prix est remboursée.',
 }
 const AIDE_MACHINE: Record<TypeMachine, string> = {
-  pasteurisateur: 'Prépare le mix tout seul, puis le pose sur un tapis voisin.',
-  cuve: 'Reçoit le mix et le laisse mûrir une heure.',
-  turbine: 'Transforme le mix mûr en glace molle, qui fond si elle traîne.',
-  froid: 'Reçoit la glace molle et la durcit en bac.',
-  vitrine: 'Reçoit les bacs : 20 boules de plus à vendre.',
+  lait: 'Livre du lait sur un tapis qui part de lui.',
+  sucre: 'Livre du sucre sur un tapis qui part de lui.',
+  arome: 'Livre des arômes. Touche-le ensuite pour choisir le parfum.',
+  pasteurisateur: 'Il lui faut du lait et du sucre.',
+  cuve: 'Il lui faut du mix.',
+  turbine: 'Il lui faut du mix mûr et un arôme.',
+  froid: 'Il lui faut de la glace molle.',
+  vitrine: 'Il lui faut de la glace dure.',
 }
 
 export function Amenager() {
@@ -43,6 +47,7 @@ export function Amenager() {
         </div>
       )}
       {outil && <p className="note">{outil === 'tapis' || outil === 'demolir' ? AIDE[outil] : AIDE_MACHINE[outil]}</p>}
+      {outil && outil !== 'tapis' && outil !== 'demolir' && <p className="note"><b>{recette(etat, outil)}</b></p>}
       <p className="note">Deux doigts ou la molette pour zoomer.</p>
       <button className="principal" onClick={fermerChantier}>Terminer</button>
     </>

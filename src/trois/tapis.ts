@@ -1,7 +1,6 @@
 import * as THREE from 'three'
-import { LOCAL } from '../sim/donnees'
 import { PAS, machineEn } from '../sim/local'
-import type { Dir, Etat, Local, Lot, Tapis } from '../sim/types'
+import type { Dir, Local, Lot, Tapis } from '../sim/types'
 import { ACIER, mat } from './matieres'
 import { ajouter, boite, boule, cylindre, fusionner, groupe } from './formes'
 import { COULEUR_PARFUM } from './machines'
@@ -21,32 +20,39 @@ function modeleTapis(): THREE.Group {
   return fusionner(g)
 }
 
-/** Un lot posé sur un tapis : bidon (mix) ou bac (glace). */
+const COULEUR_BIDON = { mix: '#fff1b8', mur: '#f5b83d' } as const
+
+/** Ce qui roule sur un tapis : bidon (lait, mix), sac de sucre, arôme ou bac de glace. */
 class ModeleLot {
   readonly groupe = groupe(null)
   private readonly bidon = groupe(this.groupe)
   private readonly bac = groupe(this.groupe)
+  private readonly sucre = groupe(this.groupe)
+  private readonly arome = groupe(this.groupe)
   private readonly couvercle: THREE.Mesh
   private readonly glace: THREE.Mesh
+  private readonly bille: THREE.Mesh
 
   constructor() {
     cylindre(this.bidon, 0.22, 0.22, 0.34, '#d9dee6', 0, 0.17, 0, ACIER)
     this.couvercle = cylindre(this.bidon, 0.235, 0.235, 0.08, '#fff1b8', 0, 0.36, 0)
     boite(this.bac, 0.5, 0.24, 0.42, '#eef2f6', 0, 0.12, 0, 0.05)
     this.glace = boule(this.bac, 0.21, '#fff1b8', 0, 0.24, 0)
+    boite(this.sucre, 0.3, 0.3, 0.3, '#ffffff', 0, 0.16, 0, 0.07)
+    this.bille = boule(this.arome, 0.17, '#fff1b8', 0, 0.18, 0)
   }
 
-  actualiser(lot: Lot | null, etat: Etat): void {
+  actualiser(lot: Lot | null): void {
     this.groupe.visible = lot !== null
     if (!lot) return
-    const glace = lot.stade === 'molle' || lot.stade === 'bac'
-    this.bac.visible = glace
-    this.bidon.visible = !glace
-    this.couvercle.material = mat(lot.stade === 'mur' ? '#f5b83d' : '#fff1b8')
-    this.glace.material = mat(COULEUR_PARFUM[lot.parfum])
-    // la glace molle s'affaisse en fondant
-    const tenue = lot.stade === 'molle' ? lot.fraicheur / LOCAL.fraicheur[etat.meteo] : 1
-    this.glace.scale.set(1, 0.15 + 0.55 * Math.min(1, tenue), 0.85)
+    const s = lot.stade
+    this.bac.visible = s === 'glace' || s === 'bac'
+    this.bidon.visible = s === 'lait' || s === 'mix' || s === 'mur'
+    this.sucre.visible = s === 'sucre'
+    this.arome.visible = s === 'arome'
+    this.couvercle.material = mat(s === 'mix' || s === 'mur' ? COULEUR_BIDON[s] : '#6fb3e0')
+    this.glace.material = this.bille.material = mat(COULEUR_PARFUM[lot.parfum])
+    this.glace.scale.set(1, s === 'glace' ? 0.45 : 0.75, 0.85)
   }
 }
 
@@ -57,10 +63,8 @@ export class VueTapis {
   readonly groupe = groupe(null)
   private readonly modele = modeleTapis()
   private readonly vues = new Map<string, Vue>()
-  private delai: number = LOCAL.minutesParCase
 
-  actualiser(local: Local, etat: Etat): void {
-    this.delai = etat.competences.includes('labo3') ? 1 : LOCAL.minutesParCase
+  actualiser(local: Local): void {
     const presents = new Set(local.tapis.map(t => cle(t.x, t.y)))
     for (const [k, v] of this.vues) if (!presents.has(k)) {
       v.base.removeFromParent()
@@ -78,7 +82,7 @@ export class VueTapis {
       v.tapis = t
       v.occupe = t.lot !== null
       v.base.rotation.y = ROTATION[t.dir]
-      v.lot.actualiser(t.lot, etat)
+      v.lot.actualiser(t.lot)
     }
   }
 
@@ -109,7 +113,7 @@ export class VueTapis {
     for (const { tapis, lot, depuis } of this.vues.values()) {
       if (!tapis.lot) continue
       const [x, z] = centre(tapis.x, tapis.y)
-      const p = Math.min(1, (tapis.lot.age + fraction) / this.delai)
+      const p = Math.min(1, tapis.lot.age + fraction)
       lot.groupe.position.set(depuis[0] + (x - depuis[0]) * p, DESSUS, depuis[1] + (z - depuis[1]) * p)
     }
   }

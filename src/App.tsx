@@ -41,7 +41,7 @@ export function App({ synchro }: { synchro: Synchro }) {
   const { qualite, basculer } = useQualite()
   const [fenetre, setFenetre] = useState<'carnet' | 'nouvelle' | 'debug' | null>(null)
   const menu = useRef<HTMLElement>(null)
-  useEffect(() => { menu.current?.scrollTo(0, 0) }, [onglet, etat.phase])
+  useEffect(() => { menu.current?.scrollTo(0, 0) }, [onglet, etat.phase, chantier])
   useHorloge(pret && conflit === null)
   const peutAmenager = etat.chapitre === 2 && (etat.phase === 'matin' || etat.phase === 'journee')
   useEffect(() => { if (!peutAmenager) fermerChantier() }, [peutAmenager])

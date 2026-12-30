@@ -71,24 +71,28 @@ export interface Etat {
 }
 
 export type Dir = 'N' | 'E' | 'S' | 'O'
-export type TypeMachine = 'pasteurisateur' | 'cuve' | 'turbine' | 'froid' | 'vitrine'
-export type Stade = 'mix' | 'mur' | 'molle' | 'bac'
+export type TypeMachine = 'lait' | 'sucre' | 'arome' | 'pasteurisateur' | 'cuve' | 'turbine' | 'froid' | 'vitrine'
+/** Ce qui circule sur les tapis. */
+export type Stade = 'lait' | 'sucre' | 'arome' | 'mix' | 'mur' | 'glace' | 'bac'
 
-export interface Lot { stade: Stade; parfum: Parfum; fraicheur: number; age: number }
+export interface Lot { stade: Stade; parfum: Parfum; age: number }
 
 export interface Machine {
   id: number
   type: TypeMachine
   x: number // colonne de la case en haut à gauche
   y: number // ligne de la case en haut à gauche
+  entrees: Partial<Record<Stade, number>> // ingrédients en attente
+  aromes: Parfum[] // parfums des arômes en attente (turbine)
   reste: number // minutes de travail restantes ; 0 = ne travaille pas
   enCours: Lot | null
-  sortie: Lot | null // produit fini qui attend un tapis libre
-  recette: Parfum // utilisé seulement par le pasteurisateur
+  sortie: Lot[] // produits finis qui attendent un tapis libre
+  recette: Parfum // utilisé seulement par l'arrivage d'arômes
+  rendement: number // part du temps passée à travailler, 0 à 1 (moyenne glissante)
   alerte: boolean // « la machine fait un bruit » : panne demain si pas d'entretien
   panne: number // minutes de panne restantes
 }
 
 export interface Tapis { x: number; y: number; dir: Dir; lot: Lot | null }
 
-export interface Local { machines: Machine[]; tapis: Tapis[]; prochainId: number; lotsFondus: number }
+export interface Local { version: 2; machines: Machine[]; tapis: Tapis[]; prochainId: number }

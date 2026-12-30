@@ -30,3 +30,24 @@ automatiquement si l'appareil est lent (`src/trois/finesse.ts`).
 
 ## Anciennes parties
 `completer()` ajoute les champs manquants au chargement : une partie de la version 1.0 continue.
+
+## Labo façon usine (remplace les machines et la fonte de docs/05)
+
+Plus rien ne fond sur les tapis. Chaque machine a une recette et un temps de cycle (minutes de jeu) :
+
+| Machine | Recette | Temps | Par minute |
+|---|---|---|---|
+| Arrivage de lait | → 1 lait (0,08 €) | 1 | 1 lait |
+| Arrivage de sucre | → 1 sucre (0,06 €) | 2 | 0,5 sucre |
+| Arrivage d'arômes | → 1 arôme (prix selon le parfum) | 2 | 0,5 arôme |
+| Pasteurisateur | 2 lait + 1 sucre → 2 mix | 2 | 1 mix |
+| Cuve | 1 mix → 1 mix mûr | 3 | 0,33 |
+| Turbine | 2 mix mûr + 1 arôme → 2 glaces molles | 4 | 0,5 |
+| Cellule de froid | 1 glace molle → 1 glace dure | 2 | 0,5 |
+| Vitrine | 1 glace dure → 1 boule en stock | 0 | |
+
+- Un tapis porte une unité par case et avance d'une case par minute (deux avec « Tapis motorisés »).
+- Une machine garde au plus deux cycles d'ingrédients d'avance. Elle ne pose sa sortie que sur un tapis
+  voisin qui part d'elle (pas tourné vers elle, et pas un tapis qui ne fait que la longer) ; s'il y en a plusieurs, ils se partagent la sortie.
+- Deux tapis peuvent se rejoindre. Un produit qu'aucune machine n'accepte bouche le tapis.
+- Un local de l'ancienne version est remplacé par la nouvelle ligne offerte, le surplus remboursé.
