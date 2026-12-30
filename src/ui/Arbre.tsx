@@ -2,7 +2,7 @@ import { useMagasin, usePartie } from '../etat/magasin'
 import { COMPETENCES } from '../sim/donnees'
 import { acheterCompetence } from '../sim/partie'
 
-const BRANCHES = [['labo', 'Labo'], ['vente', 'Vente'], ['carnet', 'Carnet']] as const
+const BRANCHES = [['vente', 'Vente'], ['labo', 'Labo'], ['carnet', 'Carnet']] as const
 
 export function Arbre() {
   const { etat } = usePartie()
@@ -11,7 +11,7 @@ export function Arbre() {
     <div className="arbre">
       {BRANCHES.map(([cle, nom]) => (
         <section key={cle}>
-          <h3>{nom}</h3>
+          <h3>{nom}{etat.chapitre === 1 && cle !== 'vente' && <small className="sous">Servira au petit local</small>}</h3>
           {COMPETENCES.filter(c => c.id.startsWith(cle)).map(c => {
             const acquise = etat.competences.includes(c.id)
             const ouverte = !c.requiert || etat.competences.includes(c.requiert)

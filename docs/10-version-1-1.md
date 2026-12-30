@@ -1,0 +1,29 @@
+# Version 1.1 : un jeu intéressant dès le premier jour
+
+Demandé par Valentin après son premier essai : file invisible, pas d'améliorations avant l'hiver, trop peu de
+choix. **Ce document et le code de `src/sim/` passent avant les documents 02 à 05 et `reference/code/`** (version 1.0).
+Tous les nombres sont dans `src/sim/donnees.ts`.
+
+| Nouveauté | Règle | Code |
+|---|---|---|
+| Atelier | 12 améliorations payées en argent, à tout moment. Investir ne fait pas perdre d'étoiles | `gestion.ts` |
+| Parfums | Citron, caramel, pistache : plus chers à la vente, 5 % de clients en plus chacun | `bonus.ts` |
+| Suppléments | Chantilly, coulis, cornets : un client sur trois | `camion.ts` |
+| Équipe | 6 salariés, une qualité et un défaut chacun. 1 place en camionnette, 3 au local. Payés à l'ouverture | `bonus.ts` |
+| Événements | 55 % des jours, annoncés la veille | `quotidien.ts` |
+| Objectif du jour | Prime en argent ; 2 réussis = 1 étoile | `quotidien.ts` |
+| Talents | Achetables à tout moment, plus seulement l'hiver | `partie.ts` |
+| Local | Achetable dès 3 000 €, le matin ou l'hiver | `partie.ts` |
+| Coup de feu | Une fois par jour, service en 1 min pendant 60 min | `gestion.ts` |
+| Goûter | Toucher un client : une boule offerte, il reprend patience (une fois par client) | `gestion.ts` |
+
+## Équilibrage mesuré
+Un robot qui investit finit le 1er été avec 6 200 € à 9 500 € (30 parties), améliorations déjà payées, et peut
+acheter le local vers le 10e jour. Recette du 1er jour : environ 650 € ; du dernier : environ 1 500 €.
+
+## Image légère (téléphone)
+Rendu direct sans effets, matières sans vernis ni relief, ombres refaites une image sur trois, finesse baissée
+automatiquement si l'appareil est lent (`src/trois/finesse.ts`).
+
+## Anciennes parties
+`completer()` ajoute les champs manquants au chargement : une partie de la version 1.0 continue.

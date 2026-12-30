@@ -1,7 +1,7 @@
 // Tous les nombres du jeu. Pour équilibrer, on change CE fichier et rien d'autre.
-import type { Lieu, Meteo, Parfum, TypeMachine } from './types'
+import type { IdAmelioration, IdEvenement, IdSalarie, Lieu, Meteo, Parfum, TypeMachine } from './types'
 
-export const PARFUMS: Parfum[] = ['vanille', 'fraise', 'chocolat']
+export const PARFUMS: Parfum[] = ['vanille', 'fraise', 'chocolat', 'citron', 'caramel', 'pistache']
 
 export const REGLES = {
   joursParEte: 12,
@@ -24,12 +24,15 @@ export const REGLES = {
   chancePanneCamion: 0.05,
   chanceCommande: 0.08,
   prixLocal: 300000,
+  dureeCoupDeFeu: 60,
+  objectifsParEtoile: 2,
+  chanceEvenement: 0.55,
 } as const
 
 // Clients attendus PAR HEURE, de 9 h à 18 h (10 valeurs).
 export const AFFLUENCE: Record<Lieu, number[]> = {
-  plage: [4, 8, 14, 10, 8, 16, 22, 24, 18, 10],
-  lac: [3, 6, 9, 8, 8, 12, 14, 14, 12, 8],
+  plage: [8, 12, 16, 14, 12, 16, 22, 24, 18, 10],
+  lac: [6, 8, 11, 10, 10, 14, 16, 16, 13, 9],
   marche: [18, 24, 26, 20, 0, 0, 0, 0, 0, 0],
   boutique: [6, 10, 14, 14, 10, 14, 20, 22, 18, 14],
 }
@@ -57,7 +60,7 @@ export const LOCAL = {
   boulesParLot: 20,
   minutesParCase: 2,
   fraicheur: { canicule: 20, soleil: 30, nuageux: 35, orage: 35 } as Record<Meteo, number>,
-  coutRecette: { vanille: 640, fraise: 740, chocolat: 540 } as Record<Parfum, number>,
+  coutRecette: { vanille: 640, fraise: 740, chocolat: 540, citron: 560, caramel: 660, pistache: 860 } as Record<Parfum, number>,
   prixTapis: 1000,
   chanceAlerte: 0.05,
   dureePanne: 180,
@@ -76,3 +79,53 @@ export const COMPETENCES: Competence[] = [
   { id: 'carnet2', nom: 'Page du cacao', cout: 3, requiert: 'carnet1', effet: 'Chocolat maison' },
   { id: 'carnet3', nom: 'La recette secrète', cout: 5, requiert: 'carnet2', effet: 'Les clients acceptent 0,50 € de plus' },
 ]
+
+/** Ce qu'une boule de ces parfums rapporte en plus du prix affiché. */
+export const SUPPLEMENT_PARFUM: Partial<Record<Parfum, number>> = { citron: 20, caramel: 40, pistache: 60 }
+
+/** Achetables avec de l'argent, à tout moment. Un prix par niveau. */
+export interface Amelioration { id: IdAmelioration; groupe: 'stand' | 'carte'; nom: string; effet: string; prix: number[] }
+export const AMELIORATIONS: Amelioration[] = [
+  { id: 'comptoir', groupe: 'stand', nom: 'Comptoir plus long', effet: '2 clients de plus dans la file', prix: [6000, 20000] },
+  { id: 'parasols', groupe: 'stand', nom: 'Parasols et bancs', effet: 'Les clients patientent 5 min de plus', prix: [7000, 18000] },
+  { id: 'cuilleres', groupe: 'stand', nom: 'Cuillères chauffantes', effet: 'Service 1 min plus rapide', prix: [30000] },
+  { id: 'enseigne', groupe: 'stand', nom: 'Belle enseigne', effet: '10 % de clients en plus', prix: [12000, 35000, 80000] },
+  { id: 'glaciere', groupe: 'stand', nom: 'Grande glacière', effet: '80 boules de stock en plus', prix: [8000, 20000, 45000] },
+  { id: 'isolation', groupe: 'stand', nom: 'Glacière isolée', effet: 'Moitié moins de fonte la nuit, puis zéro', prix: [9000, 22000] },
+  { id: 'citron', groupe: 'carte', nom: 'Citron', effet: 'Nouveau parfum, +0,20 € la boule, 5 % de clients en plus', prix: [10000] },
+  { id: 'caramel', groupe: 'carte', nom: 'Caramel au beurre salé', effet: 'Nouveau parfum, +0,40 € la boule, 5 % de clients en plus', prix: [25000] },
+  { id: 'pistache', groupe: 'carte', nom: 'Pistache', effet: 'Nouveau parfum, +0,60 € la boule, 5 % de clients en plus', prix: [50000] },
+  { id: 'chantilly', groupe: 'carte', nom: 'Chantilly', effet: 'Un client sur trois en prend, +0,60 €', prix: [15000] },
+  { id: 'coulis', groupe: 'carte', nom: 'Coulis de fruits', effet: 'Un client sur trois en prend, +0,50 €', prix: [22000] },
+  { id: 'cornets', groupe: 'carte', nom: 'Cornets croustillants', effet: 'Un client sur trois en prend, +0,80 €', prix: [40000] },
+]
+export const SUPPLEMENTS: [IdAmelioration, number][] = [['chantilly', 60], ['coulis', 50], ['cornets', 80]]
+export const CHANCE_SUPPLEMENT = 0.33
+
+/** `des` : premier jour où il ou elle propose ses services (au 1er été). `chapitre` : à partir de quel lieu. */
+export interface Salarie { id: IdSalarie; nom: string; metier: string; qualite: string; defaut: string; salaire: number; des: number; chapitre: 1 | 2 }
+export const SALARIES: Salarie[] = [
+  { id: 'kevin', nom: 'Kevin', metier: 'neveu du maire', qualite: 'Loyer à moitié prix', defaut: 'Casse un cornet sur vingt, oublie le frigo', salaire: 1000, des: 2, chapitre: 1 },
+  { id: 'leo', nom: 'Léo', metier: 'saisonnier surfeur', qualite: '20 % de clients en plus', defaut: 'Absent quand les vagues sont belles', salaire: 2500, des: 2, chapitre: 1 },
+  { id: 'gerard', nom: 'Gérard', metier: 'bricoleur retraité', qualite: 'Plus aucune panne, clients amusés : +5 min de patience', defaut: 'Bavard : 5 % de clients en moins', salaire: 2000, des: 4, chapitre: 1 },
+  { id: 'sam', nom: 'Sam', metier: 'mains d’or', qualite: 'Service 1 min plus rapide', defaut: 'Boules énormes : une de plus pour deux clients', salaire: 4000, des: 6, chapitre: 1 },
+  { id: 'maite', nom: 'Maïté', metier: 'ancienne pâtissière', qualite: '+0,40 € par boule', defaut: 'Service 1 min plus lent', salaire: 4500, des: 1, chapitre: 2 },
+  { id: 'ines', nom: 'Inès', metier: 'étudiante en agro', qualite: 'Rien ne fond la nuit', defaut: 'Reprend ses cours après le 8e jour', salaire: 1500, des: 1, chapitre: 2 },
+]
+export const PLACES_EQUIPE = { 1: 1, 2: 3 } as const
+
+/** Annoncés la veille. `lieux` : multiplie les clients. `heures` : seulement entre ces minutes. */
+export interface Evenement {
+  id: IdEvenement; nom: string; texte: string; lieux: Partial<Record<Lieu, number>>; heures?: [number, number]; chapitres: (1 | 2)[]
+}
+export const EVENEMENTS: Evenement[] = [
+  { id: 'vagues', nom: 'Belles vagues', texte: 'Les surfeurs débarquent : 40 % de clients en plus à la plage.', lieux: { plage: 1.4, boutique: 1.15 }, chapitres: [1, 2] },
+  { id: 'car', nom: 'Un car de touristes', texte: 'Deux fois plus de monde entre 11 h et 13 h à la plage.', lieux: { plage: 2, boutique: 2 }, heures: [120, 240], chapitres: [1, 2] },
+  { id: 'fetelac', nom: 'Fête au lac', texte: 'Musique et baignade : deux fois et demie plus de clients au lac.', lieux: { lac: 2.5 }, chapitres: [1] },
+  { id: 'brocante', nom: 'Grande brocante', texte: 'Moitié plus de clients au marché.', lieux: { marche: 1.5 }, chapitres: [1] },
+  { id: 'concurrent', nom: 'Un concurrent à la plage', texte: 'Un autre glacier s’installe à la plage : moitié moins de clients là-bas.', lieux: { plage: 0.5 }, chapitres: [1] },
+  { id: 'guepes', nom: 'Invasion de guêpes', texte: 'Les clients patientent 5 minutes de moins.', lieux: {}, chapitres: [1, 2] },
+  { id: 'journaliste', nom: 'Une journaliste goûte', texte: 'Ta réputation bouge deux fois plus vite, en bien comme en mal.', lieux: {}, chapitres: [1, 2] },
+  { id: 'promo', nom: 'Promotion chez le grossiste', texte: 'Le bac est à 12 € au lieu de 18 €.', lieux: {}, chapitres: [1, 2] },
+]
+export const PRIX_BAC_PROMO = 1200

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { apercu, toucher, tracer, useChantier } from '../etat/chantier'
 import { intervalle } from '../etat/horloge'
 import { useMagasin } from '../etat/magasin'
+import { offrirGouter } from '../sim/gestion'
 import { ecouterGestes } from '../trois/gestes'
 import { Monde } from '../trois/monde'
 import { useQualite } from './qualite'
@@ -55,7 +56,12 @@ export function Vue3D() {
           if (useChantier.getState().outil) {
             toucher(monde.caseA(x, y))
             monde.surligner(apercu(monde.caseA(x, y)))
-          } else useChantier.setState({ machine: monde.machineA(x, y) })
+            return
+          }
+          const client = monde.clientA(x, y)
+          if (client === null) return useChantier.setState({ machine: monde.machineA(x, y) })
+          const { agir, annoncer } = useMagasin.getState()
+          if (agir(p => offrirGouter(p.etat, client))) annoncer('Une boule offerte : ce client reprend patience.')
         },
         quitter: () => {
           useChantier.setState({ derniere: null })

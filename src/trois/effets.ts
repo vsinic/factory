@@ -39,10 +39,13 @@ export class Effets {
   private readonly rebonds: PasseRebonds
   private readonly halo = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.45, 1.15)
   private readonly lut = etalonnage()
+  private haute = true
+  private dimensions = [1, 1]
+  private images = 0
 
   constructor(
     private readonly rendu: THREE.WebGLRenderer,
-    scene: THREE.Scene, camera: THREE.OrthographicCamera, soleil: THREE.DirectionalLight,
+    private readonly scene: THREE.Scene, private readonly camera: THREE.OrthographicCamera, soleil: THREE.DirectionalLight,
   ) {
     rendu.toneMapping = THREE.NeutralToneMapping
     rendu.shadowMap.autoUpdate = false
@@ -54,17 +57,21 @@ export class Effets {
   }
 
   qualite(q: Qualite): void {
-    this.rebonds.enabled = this.halo.enabled = q === 'haute'
+    this.haute = q === 'haute'
+    this.redimensionner(this.dimensions[0], this.dimensions[1])
   }
 
   /** Dimensions en pixels réels. */
   redimensionner(l: number, h: number): void {
-    this.composeur.setSize(l, h)
+    this.dimensions = [l, h]
+    this.composeur.setSize(this.haute ? l : 1, this.haute ? h : 1) // rien à réserver en image légère
   }
 
-  dessiner(): void {
-    if (this.rebonds.enabled) this.rebonds.preparer(this.rendu)
-    this.rendu.shadowMap.needsUpdate = true // une seule fois par image
+  /** Image légère : rendu direct, et ombres refaites une image sur trois quand tout bouge. */
+  dessiner(anime: boolean): void {
+    this.rendu.shadowMap.needsUpdate = this.haute || !anime || this.images++ % 3 === 0
+    if (!this.haute) return this.rendu.render(this.scene, this.camera)
+    this.rebonds.preparer(this.rendu)
     this.composeur.render()
   }
 

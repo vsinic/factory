@@ -1,6 +1,6 @@
 import { useMagasin, type Vitesse } from '../etat/magasin'
 
-const CHOIX: [Vitesse, string][] = [[0, 'Pause'], [1, '×1'], [3, '×3']]
+const CHOIX: [Vitesse, string][] = [[0, 'Pause'], [1, '×1'], [3, '×3'], [8, '×8']]
 
 export function Vitesses() {
   const vitesse = useMagasin(s => s.vitesse)

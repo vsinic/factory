@@ -1,4 +1,6 @@
-# Versions suivantes — NE PAS CODER EN V1
+# Versions suivantes — NE PAS CODER SANS DEMANDE
+
+Les salariés sont faits (`10-version-1-1.md`), sauf leurs effets à la ferme.
 
 Ces idées sont validées dans leurs grandes lignes. Les règles chiffrées seront écrites après la V1.
 

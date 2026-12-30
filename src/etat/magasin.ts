@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { creerPartie, minute, type Partie } from '../sim/partie'
+import { completer } from '../sim/quotidien'
 import { apercevoir, detecter } from './messages'
 import { ecrire } from './sauvegarde'
 
-export type Vitesse = 0 | 1 | 3
+export type Vitesse = 0 | 1 | 3 | 8
 export interface Message { id: number; texte: string }
 
 export interface Magasin {
@@ -52,7 +53,10 @@ export const useMagasin = create<Magasin>()((set, get) => {
     avancer: () => {
       changer(minute, ({ etat }, avant) => etat.phase !== avant || (etat.journee?.minute ?? 0) % 30 === 0)
     },
-    remplacer: partie => set(s => ({ partie, version: s.version + 1, vitesse: 1 })),
+    remplacer: partie => {
+      completer(partie.etat) // partie commencée avec une ancienne version du jeu
+      set(s => ({ partie, version: s.version + 1, vitesse: 1 }))
+    },
     nouvelle: graine => {
       const partie = creerPartie(graine)
       set(s => ({ partie, version: s.version + 1, changements: s.changements + 1, vitesse: 1, messages: [] }))

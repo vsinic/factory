@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useMagasin, type Vitesse } from './magasin'
 
 export function intervalle(v: Vitesse): number | null {
-  return v === 0 ? null : v === 1 ? 300 : 100
+  return { 0: null, 1: 300, 3: 100, 8: 38 }[v]
 }
 
 export function useHorloge(active: boolean): void {

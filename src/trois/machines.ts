@@ -5,7 +5,7 @@ import { ACIER, mat } from './matieres'
 import { boite, boule, cylindre, fusionner, groupe } from './formes'
 import { centre } from './repere'
 
-export const COULEUR_PARFUM = { vanille: '#fff1b8', fraise: '#ffb3c1', chocolat: '#a9764f' } as const
+export const COULEUR_PARFUM = { vanille: '#fff1b8', fraise: '#ffb3c1', chocolat: '#a9764f', citron: '#ffe45c', caramel: '#d98e3f', pistache: '#a8d86e' } as const
 
 const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
   pasteurisateur(g) {
@@ -65,8 +65,8 @@ class Modele {
     this.matieres = this.corps.children.map(c => (c as THREE.Mesh).material as THREE.Material)
     this.lampe = m.type === 'vitrine' ? null : boule(this.groupe, 0.1, '#ffffff', 0, HAUTEUR[m.type], 0)
     if (m.type === 'vitrine') PARFUMS.forEach((p, i) => {
-      const g = boule(this.groupe, 0.27, COULEUR_PARFUM[p], -0.85 + i * 0.85, 1.08, 0)
-      g.scale.set(1, 0.6, 0.85)
+      const g = boule(this.groupe, 0.27, COULEUR_PARFUM[p], -0.85 + (i % 3) * 0.85, 1.08, i < 3 ? 0.16 : -0.22)
+      g.scale.set(0.8, 0.5, 0.65)
       this.glaces.push(g)
     })
     for (let i = 0; i < 3; i++) boule(this.fumee, 0.16, '#8a8a90', 0, 0, 0, { transparent: true, opacity: 0.55 })

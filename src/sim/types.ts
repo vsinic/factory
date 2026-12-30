@@ -1,10 +1,25 @@
 // Tous les types du jeu. Les montants sont en CENTIMES (entiers) : 250 = 2,50 €.
-export type Parfum = 'vanille' | 'fraise' | 'chocolat'
+export type Parfum = 'vanille' | 'fraise' | 'chocolat' | 'citron' | 'caramel' | 'pistache'
 export type Lieu = 'plage' | 'lac' | 'marche' | 'boutique'
 export type Meteo = 'canicule' | 'soleil' | 'nuageux' | 'orage'
 export type Phase = 'matin' | 'journee' | 'soir' | 'hiver'
 
-export interface Client { boules: number; parfum: Parfum; attente: number }
+export type IdAmelioration =
+  | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets'
+export type IdSalarie = 'leo' | 'kevin' | 'sam' | 'gerard' | 'maite' | 'ines'
+export type IdEvenement = 'vagues' | 'car' | 'fetelac' | 'brocante' | 'concurrent' | 'guepes' | 'journaliste' | 'promo'
+
+export interface Client {
+  boules: number
+  parfum: Parfum
+  attente: number
+  id?: number // unique dans la journée : la vue 3D suit chaque client
+  extra?: number // suppléments choisis, en centimes
+  goute?: boolean // on lui a déjà offert une cuillère à goûter
+}
+
+export type TypeObjectif = 'servir' | 'recette' | 'parfum' | 'perdus'
+export interface Objectif { type: TypeObjectif; cible: number; parfum: Parfum | null; prime: number; reussi: boolean }
 
 export interface Journee {
   minute: number // 0 = 9 h 00, 600 = 19 h 00
@@ -14,6 +29,9 @@ export interface Journee {
   clientsPerdus: number
   boulesVendues: number
   recette: number
+  prochain?: number // identifiant du prochain client
+  vendues?: Partial<Record<Parfum, number>>
+  coupDeFeu?: number // minutes restantes ; absent = pas encore utilisé aujourd'hui
 }
 
 export interface Commande { parfum: Parfum; boules: number; prixTotal: number }
@@ -38,6 +56,14 @@ export interface Etat {
   panneCamion: boolean
   commande: Commande | null
   journee: Journee | null
+  ameliorations: Partial<Record<IdAmelioration, number>> // niveau acheté
+  investi: number // dépensé en améliorations cet été : ne fait pas baisser les étoiles
+  equipe: IdSalarie[]
+  evenement: IdEvenement | null
+  evenementDemain: IdEvenement | null
+  objectif: Objectif | null
+  objectifsReussis: number
+  repere: { servis: number; recette: number; boules: number } // dernière journée, ramenée au beau temps
 }
 
 export type Dir = 'N' | 'E' | 'S' | 'O'

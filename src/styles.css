@@ -6,7 +6,7 @@ h1, h2 { font: 700 22px/28px 'Bradley Hand', 'Segoe Print', 'Chalkboard SE', cur
 h3 { font-size: 17px; }
 small { font-size: 13px; line-height: 16px; font-weight: 400; }
 
-.vue { position: fixed; inset: 0; }
+.vue { position: fixed; inset: 0; background: #6fa9d8; }
 .vue canvas { display: block; touch-action: none; }
 .chargement { display: grid; place-items: center; height: 100%; }
 
@@ -22,7 +22,7 @@ small { font-size: 13px; line-height: 16px; font-weight: 400; }
 }
 .colonne > * { pointer-events: auto; }
 .entete { flex: none; align-self: flex-start; }
-.menu { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.menu { margin-top: auto; overflow-y: auto; overscroll-behavior: contain; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .colonne:has(.large) { width: min(620px, 55vw); }
 .menu > * { flex: none; }
 /* le bouton qui fait avancer le jeu reste toujours visible */
@@ -45,6 +45,8 @@ button small { display: block; }
 button:disabled { opacity: 0.4; cursor: default; }
 button:focus-visible { outline: 3px solid #3b6fa8; outline-offset: 2px; }
 .principal { background: #c9423f; color: #fff; font-size: 18px; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s, background-color .15s; }
+button:active:not(:disabled) { transform: scale(0.96); }
 .secondaire { background: #7fd0bd; }
 .secondaire[aria-pressed='true'] { background: #2f7f6e; color: #fff; }
 .lien { background: none; font-weight: 500; font-size: 15px; text-decoration: underline; padding: 6px; }
@@ -61,6 +63,30 @@ section .ligne { margin-top: 6px; }
 .note { font-size: 15px; color: #6b4f3c; line-height: 20px; }
 .rond { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; border: 1px solid #0003; }
 .rond.vanille { background: #fff1b8; } .rond.fraise { background: #ffb3c1; } .rond.chocolat { background: #a9764f; }
+.rond.citron { background: #ffe45c; } .rond.caramel { background: #d98e3f; } .rond.pistache { background: #a8d86e; }
+
+.onglets { flex: none; display: flex; background: #fffaf0; border-radius: 16px; box-shadow: 0 8px 22px #0002; padding: 6px; gap: 4px; }
+.onglets button { flex: 1; background: none; position: relative; padding: 6px 4px; font-size: 15px; }
+.onglets button[aria-pressed='true'] { background: #4a3426; color: #fffaf0; }
+.point { position: absolute; top: 5px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #c9423f; border: 2px solid #fffaf0; }
+
+.bacs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.bac { background: #e3f3ee; display: grid; grid-template-columns: 1fr auto; text-align: left; padding: 7px 12px; line-height: 20px; }
+.bac small { grid-column: 1 / -1; }
+.bac:disabled { opacity: 1; } .bac:disabled small { opacity: 0.45; }
+.bac.vide { background: #fbd9d3; }
+
+.liste { display: flex; flex-direction: column; gap: 8px; }
+.achat { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #ead9bd; padding-top: 8px; line-height: 21px; }
+.achat small { display: block; }
+.achat > button { flex: none; min-width: 104px; }
+.plus { color: #22665a; } .moins { color: #a8362f; }
+.niveaux { margin-left: 8px; } .niveaux i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2f7f6e; margin-right: 3px; }
+.niveaux .plein { background: #2f7f6e; }
+.objectif { background: #e6eefb; border-radius: 12px; padding: 8px 12px; line-height: 20px; }
+.objectif small { display: block; } progress { width: 100%; height: 12px; accent-color: #2f7f6e; }
+.evenement { background: #fbe3b0; border-radius: 12px; padding: 8px 12px; line-height: 21px; font-size: 15px; }
+.coup { background: #f5b83d; } .sous { display: block; }
 
 .arbre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .arbre section { display: flex; flex-direction: column; gap: 8px; }
@@ -83,11 +109,13 @@ section .ligne { margin-top: 6px; }
 
 @media (max-width: 699px) {
   body { font-size: 16px; }
+  .page { box-shadow: none; } /* les ombres floues coûtent cher sur téléphone */
   .colonne, .colonne:has(.large) { inset: 0; width: auto; gap: 0; }
   .entete { margin: 54px 10px 0; padding: 6px 14px; font-size: 14px; line-height: 20px; background: #fffaf0ee; }
   .entete h1 { font-size: 18px; line-height: 22px; }
-  .menu { max-height: 45%; border-radius: 16px 16px 0 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
-  .menu:has(.arbre) { max-height: 70%; }
+  .menu { max-height: 46%; border-radius: 16px 16px 0 0; padding: 12px 14px; margin-top: auto; }
+  .onglets { border-radius: 0; box-shadow: none; border-top: 1px solid #ead9bd; padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); }
+  .menu:has(.arbre), .menu:has(.liste) { max-height: 62%; }
   .haut-droite { top: 8px; right: 8px; left: 8px; justify-content: flex-end; }
   .pastilles { flex-wrap: nowrap; gap: 6px; }
   .pastille { padding: 5px 11px; font-size: 14px; }

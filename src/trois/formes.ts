@@ -64,3 +64,9 @@ export function fusionner(g: THREE.Group): THREE.Group {
   }
   return g
 }
+
+/** Retire un groupe de la scène et libère ses formes. */
+export function jeter(g: THREE.Group): void {
+  g.removeFromParent()
+  g.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose() })
+}

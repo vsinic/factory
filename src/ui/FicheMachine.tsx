@@ -1,7 +1,8 @@
 import { useChantier } from '../etat/chantier'
 import { useMagasin, usePartie } from '../etat/magasin'
 import { NOM_MACHINE } from '../etat/noms'
-import { LOCAL, PARFUMS } from '../sim/donnees'
+import { connus } from '../sim/camion'
+import { LOCAL } from '../sim/donnees'
 import { duree, entretenir } from '../sim/local'
 import { peutProduire, type Partie } from '../sim/partie'
 import type { Machine } from '../sim/types'
@@ -32,7 +33,7 @@ export function FicheMachine() {
         <>
           <h3>Parfum des prochains lots</h3>
           <div className="choix">
-            {PARFUMS.map(p => (
+            {connus(etat).map(p => (
               <button key={p} className="secondaire" aria-pressed={m.recette === p} disabled={!peutProduire(etat, p)} onClick={() => surMachine((_, x) => { x.recette = p })}>
                 {majuscule(p)}<small>{peutProduire(etat, p) ? `${euros(LOCAL.coutRecette[p])} le lot` : 'page tachée'}</small>
               </button>

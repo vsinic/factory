@@ -2,7 +2,17 @@ name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recherche de secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact
   test:
     runs-on: ubuntu-latest
     steps:
@@ -36,3 +46,34 @@ jobs:
       - run: uv sync --frozen
       - run: uv run pytest
       - run: uvx ruff check . && uvx ruff format --check .
+  # Construit et essaie l'image ; publiée sur GHCR depuis la branche par défaut seulement. Le serveur la tire ensuite.
+  image:
+    needs: [secrets, test, serveur]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/factory
+      PUBLIER: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
+      - name: Essai avec un vrai PostgreSQL
+        run: |
+          echo "GLACIER_DB_PASSWORD=ci-jetable" > .env
+          docker tag "$IMAGE:latest" factory-web
+          docker compose -p factory -f compose.dev.yml up -d --no-build
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8080/api/sante && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'id="root"' || { docker compose -p factory -f compose.dev.yml logs; exit 1; }
+          curl -fsS -X PUT -H 'Content-Type: application/json' -d '{"revision_connue":0,"partie":{"etat":{"version":1}}}' http://127.0.0.1:8080/api/sauvegarde
+          curl -fsS http://127.0.0.1:8080/api/sauvegarde
+      - name: Publication sur GHCR
+        if: env.PUBLIER == 'true'
+        env:
+          JETON: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

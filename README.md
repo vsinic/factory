@@ -3,7 +3,7 @@
 Jeu de navigateur : tu arrives à Vieux-Boucau-les-Bains avec la vieille camionnette de glaces de ta
 grand-mère et son carnet de recettes à moitié illisible. Tu vends, tu ouvres un labo, tu l'automatises.
 
-**La V1 est jouable** : camionnette, local avec labo, arbre de compétences, sauvegarde partagée.
+**La V1 est jouable** : camionnette, atelier, équipe, événements, local avec labo, talents, sauvegarde partagée.
 Le plan suivi est dans `docs/` et `taches/` (T01 à T37 faites ; T38, la mise en ligne, reste à faire).
 
 ## Jouer en local

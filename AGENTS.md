@@ -21,7 +21,7 @@ Tu construis le jeu décrit dans `docs/`. Répondre en français.
 - Pas de `any`, pas de `// @ts-ignore`, pas de `// @ts-expect-error`.
 - Pas de `Math.random()` ni de `Date.now()` dans `src/sim/` (le jeu doit être reproductible).
 - `src/sim/` n'importe rien de React, Three, Zustand ni du navigateur.
-- Ne pas réécrire les fichiers copiés depuis `reference/code/` « en mieux ».
+- Les règles du jeu à jour sont dans `src/sim/` et `docs/10-version-1-1.md` ; `reference/code/` est la version 1.0.
 - Ne pas inventer de règle de jeu. Si un document ne dit pas quoi faire : poser la question et s'arrêter.
 - Ne pas coder ce qui est dans `docs/08-versions-suivantes.md`.
 - Aucune image, police, modèle 3D ou son téléchargé : tout est dessiné en code.

@@ -1,7 +1,10 @@
 import { useMagasin, usePartie } from '../etat/magasin'
+import { perteNuit } from '../sim/bonus'
 import { REGLES } from '../sim/donnees'
 import { lendemain } from '../sim/partie'
+import { Evenement } from './Evenement'
 import { euros } from './format'
+import { Objectif } from './Objectif'
 
 export function Soir() {
   const { etat, local } = usePartie()
@@ -18,7 +21,9 @@ export function Soir() {
     <>
       <h2>Bilan du jour</h2>
       <dl>{lignes.map(([nom, valeur]) => <div className="ligne" key={nom}><dt>{nom}</dt><dd>{valeur}</dd></div>)}</dl>
-      <p className="note">Une boule sur dix fond pendant la nuit.</p>
+      <Objectif />
+      <Evenement id={etat.evenementDemain} quand="Demain" />
+      <p className="note">{perteNuit(etat) > 0 ? `${Math.round(perteNuit(etat) * 100)} % du stock fond pendant la nuit.` : 'Rien ne fondra cette nuit.'}</p>
       <button className="principal" onClick={() => agir(lendemain)}>
         {etat.jour >= REGLES.joursParEte ? 'Fermer pour l’hiver' : 'Jour suivant'}
       </button>

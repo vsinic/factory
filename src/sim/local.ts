@@ -1,5 +1,6 @@
 // Le labo du chapitre 2 : machines et tapis sur une grille de 12 x 10.
-import { LOCAL, MACHINES, REGLES } from './donnees'
+import { LOCAL, MACHINES } from './donnees'
+import { capacite } from './bonus'
 import { stockTotal } from './camion'
 import { tirer } from './rng'
 import type { Dir, Etat, Local, Lot, Machine, Stade, Tapis, TypeMachine } from './types'
@@ -85,7 +86,7 @@ export function voisines(m: Machine): [number, number][] {
 
 function accepte(e: Etat, m: Machine, lot: Lot): boolean {
   if (ENTREE[m.type] !== lot.stade || m.panne > 0) return false
-  if (m.type === 'vitrine') return stockTotal(e) + LOCAL.boulesParLot <= REGLES.capaciteStock[2]
+  if (m.type === 'vitrine') return stockTotal(e) + LOCAL.boulesParLot <= capacite(e, 2)
   return !m.enCours && !m.sortie
 }
 
