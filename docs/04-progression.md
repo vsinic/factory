@@ -12,8 +12,8 @@
 Chaque niveau exige le précédent.
 
 ## Passage au local
-En hiver, avec 3 000 € : bouton « Acheter le local ». La ligne offerte est installée. On ne revient pas à la
-camionnette.
+En hiver, avec 3 000 € : bouton « Acheter le local ». La ligne offerte est installée. La camionnette reste :
+elle part en tournée pendant que la boutique vend (voir `docs/10-version-1-1.md`).
 
 ## Sauvegarde dans le navigateur (toujours active, même avec le serveur)
 - Clé `localStorage` : `glacier.sauvegarde.v1`. Contenu : `JSON.stringify(partie)` (`{ etat, local }`).

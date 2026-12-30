@@ -3,6 +3,7 @@ import { acheterBac, eteSuivant, jourSuivant, minuteVente, nouvellePartie, peutP
 import { present } from './bonus'
 import { COMPETENCES, REGLES } from './donnees'
 import { installerLigneDeDepart, minuteLocal, nouveauLocal, tirerPannes } from './local'
+import { minuteTournee } from './tournee'
 import type { Etat, Local } from './types'
 
 export interface Partie { etat: Etat; local: Local }
@@ -11,7 +12,10 @@ export const creerPartie = (graine: number): Partie => ({ etat: nouvellePartie(g
 
 export function minute({ etat, local }: Partie): void {
   if (etat.phase !== 'journee') return
-  if (etat.chapitre === 2) minuteLocal(etat, local)
+  if (etat.chapitre === 2) {
+    minuteLocal(etat, local)
+    minuteTournee(etat)
+  }
   minuteVente(etat)
 }
 

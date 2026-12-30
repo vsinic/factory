@@ -8,7 +8,7 @@ import type { Dir, Etat, Local, Lot, Machine, Stade, Tapis, TypeMachine } from '
 export const PAS: Record<Dir, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }
 /** Ce que chaque machine accepte en entrée. null : le pasteurisateur ne prend rien sur les tapis. */
 export const ENTREE: Record<TypeMachine, Stade | null> = { pasteurisateur: null, cuve: 'mix', turbine: 'mur', froid: 'molle', vitrine: 'bac' }
-const PRODUIT: Record<TypeMachine, Stade> = { pasteurisateur: 'mix', cuve: 'mur', turbine: 'molle', froid: 'bac', vitrine: 'bac' }
+export const PRODUIT: Record<TypeMachine, Stade> = { pasteurisateur: 'mix', cuve: 'mur', turbine: 'molle', froid: 'bac', vitrine: 'bac' }
 
 export const nouveauLocal = (): Local => ({ machines: [], tapis: [], prochainId: 1, lotsFondus: 0 })
 

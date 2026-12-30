@@ -16,6 +16,9 @@ Tous les nombres sont dans `src/sim/donnees.ts`.
 | Local | Achetable dès 3 000 €, le matin ou l'hiver | `partie.ts` |
 | Coup de feu | Une fois par jour, service en 1 min pendant 60 min | `gestion.ts` |
 | Goûter | Toucher un client : une boule offerte, il reprend patience (une fois par client) | `gestion.ts` |
+| Tournée | Après l'achat du local, la camionnette continue de vendre à la plage, au lac ou au marché. Stock commun, emplacement + 30 € de conducteur par jour | `tournee.ts` |
+| Onglet Labo | Chaîne en direct, débit, étape la plus lente, machines mal reliées. Aide au premier passage au local | `analyse.ts`, `ui/Labo.tsx` |
+| Menu debug | Lien « Debug » en bas du menu : 7 étapes prêtes, argent et étoiles. La vraie partie est mise de côté sur l'appareil | `etapes.ts`, `etat/debug.ts` |
 
 ## Équilibrage mesuré
 Un robot qui investit finit le 1er été avec 6 200 € à 9 500 € (30 parties), améliorations déjà payées, et peut

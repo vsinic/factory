@@ -1,7 +1,7 @@
 // Ce qui rend chaque journée différente : événement annoncé la veille et objectif du jour.
 import { EVENEMENTS, METEO, PARFUMS, REGLES } from './donnees'
 import { tirer } from './rng'
-import type { Etat, IdEvenement, Objectif, Parfum, TypeObjectif } from './types'
+import type { Etat, IdEvenement, Journee, Objectif, Parfum, TypeObjectif } from './types'
 
 const TYPES: TypeObjectif[] = ['servir', 'recette', 'parfum', 'perdus']
 
@@ -29,18 +29,28 @@ export function tirerObjectif(e: Etat, carte: Parfum[]): Objectif {
   return { type, cible, parfum: type === 'parfum' ? parfum : null, prime, reussi: false }
 }
 
+/** Les ventes du jour, boutique et camionnette réunies. */
+export function ventes(e: Etat): Pick<Journee, 'clientsServis' | 'clientsPerdus' | 'boulesVendues' | 'recette'> & { parParfum: (p: Parfum) => number } {
+  const js = [e.journee, e.tournee.journee].filter(j => j !== null)
+  const somme = (f: (j: Journee) => number) => js.reduce((s, j) => s + f(j), 0)
+  return {
+    clientsServis: somme(j => j.clientsServis), clientsPerdus: somme(j => j.clientsPerdus),
+    boulesVendues: somme(j => j.boulesVendues), recette: somme(j => j.recette), parParfum: p => somme(j => j.vendues?.[p] ?? 0),
+  }
+}
+
 export function avancement(e: Etat): number {
-  const [o, j] = [e.objectif, e.journee]
-  if (!o || !j) return 0
+  const [o, j] = [e.objectif, ventes(e)]
+  if (!o) return 0
   if (o.type === 'servir') return j.clientsServis
   if (o.type === 'recette') return j.recette
-  if (o.type === 'parfum') return j.vendues?.[o.parfum!] ?? 0
+  if (o.type === 'parfum') return j.parParfum(o.parfum!)
   return j.clientsPerdus
 }
 
 /** À la fermeture : prime, étoile éventuelle, et repère pour demain. */
 export function bilan(e: Etat): void {
-  const [o, j] = [e.objectif, e.journee!]
+  const [o, j] = [e.objectif, ventes(e)]
   const f = METEO[e.meteo].facteur
   e.repere = { servis: j.clientsServis / f, recette: j.recette / f, boules: j.boulesVendues / f }
   if (!o || o.reussi) return
@@ -54,6 +64,7 @@ export function bilan(e: Etat): void {
 /** Une partie d'une ancienne version : ajoute ce qui n'existait pas. */
 export function completer(e: Etat): void {
   const defaut: Partial<Etat> = {
+    tournee: { lieu: 'plage', journee: null },
     ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
     objectif: null, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
   }

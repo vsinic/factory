@@ -26,7 +26,7 @@ export function nouvellePartie(graine: number): Etat {
     argent: REGLES.argentDepart, argentDebutEte: REGLES.argentDepart, reputation: 50, etoiles: 0,
     competences: [], stock: { vanille: 0, fraise: 0, chocolat: 0, citron: 0, caramel: 0, pistache: 0 }, prix: REGLES.prixDepart,
     lieu: 'plage', meteo: 'soleil', meteoDemain: 'soleil', panneCamion: false, commande: null, journee: null,
-    ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
+    tournee: { lieu: 'plage', journee: null }, ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
     objectif: { ...PREMIER_OBJECTIF }, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
   }
   e.meteoDemain = tirerMeteo(e)
@@ -145,6 +145,7 @@ export function etoilesDeLEte(e: Etat): number {
 function preparerMatin(e: Etat) {
   e.phase = 'matin'
   e.journee = null
+  e.tournee.journee = null
   e.meteo = e.meteoDemain
   e.meteoDemain = tirerMeteo(e)
   e.evenement = e.evenementDemain
@@ -169,6 +170,7 @@ export function jourSuivant(e: Etat): void {
     e.etoiles += etoilesDeLEte(e)
     e.phase = 'hiver'
     e.journee = null
+    e.tournee.journee = null
     return
   }
   e.jour++

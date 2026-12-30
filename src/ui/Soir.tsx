@@ -1,6 +1,7 @@
 import { useMagasin, usePartie } from '../etat/magasin'
 import { perteNuit } from '../sim/bonus'
 import { REGLES } from '../sim/donnees'
+import { ventes } from '../sim/quotidien'
 import { lendemain } from '../sim/partie'
 import { Evenement } from './Evenement'
 import { euros } from './format'
@@ -11,11 +12,14 @@ export function Soir() {
   const agir = useMagasin(s => s.agir)
   const j = etat.journee
   if (!j) return null
+  const v = ventes(etat)
+  const c = etat.tournee.journee
   const lignes: [string, string | number][] = [
-    ['Recette', euros(j.recette)], ['Boules vendues', j.boulesVendues],
-    ['Clients servis', j.clientsServis], ['Clients perdus', j.clientsPerdus],
+    ['Recette', euros(v.recette)], ['Boules vendues', v.boulesVendues],
+    ['Clients servis', v.clientsServis], ['Clients perdus', v.clientsPerdus],
     ['Réputation', `${Math.round(etat.reputation)} / 100`],
   ]
+  if (c) lignes.splice(1, 0, ['dont boutique', euros(j.recette)], ['dont camionnette', euros(c.recette)])
   if (etat.chapitre === 2) lignes.push(['Lots fondus cet été', local.lotsFondus])
   return (
     <>

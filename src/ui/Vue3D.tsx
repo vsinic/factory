@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react'
 import { apercu, toucher, tracer, useChantier } from '../etat/chantier'
 import { intervalle } from '../etat/horloge'
 import { useMagasin } from '../etat/magasin'
+import { aDessiner, surCamion, useRegard } from '../etat/regard'
 import { offrirGouter } from '../sim/gestion'
+import { vueCamion } from '../sim/tournee'
 import { ecouterGestes } from '../trois/gestes'
 import { Monde } from '../trois/monde'
 import { useQualite } from './qualite'
@@ -25,7 +27,7 @@ export function Vue3D() {
     const monde = new Monde(parent)
     const actualiser = () => {
       const { partie, vitesse } = useMagasin.getState()
-      monde.actualiser(partie, intervalle(vitesse))
+      monde.actualiser(aDessiner(partie), intervalle(vitesse))
     }
     const redimensionner = () => {
       const { clientWidth: l, clientHeight: h } = parent
@@ -42,8 +44,12 @@ export function Vue3D() {
     if (menu) observateur.observe(menu)
     const arrets = [
       useMagasin.subscribe(actualiser),
+      useRegard.subscribe(actualiser),
       useQualite.subscribe(s => monde.qualite(s.qualite)),
-      useChantier.subscribe((s, avant) => { if (s.outil !== avant.outil) monde.surligner(null) }),
+      useChantier.subscribe((s, avant) => {
+        if (s.ouvert !== avant.ouvert) actualiser()
+        if (s.outil !== avant.outil) monde.surligner(null)
+      }),
       ecouterGestes(monde.toile, {
         outilActif: () => useChantier.getState().outil !== null,
         viser: (x, y) => { if (useChantier.getState().outil) monde.surligner(apercu(monde.caseA(x, y))) },
@@ -61,7 +67,7 @@ export function Vue3D() {
           const client = monde.clientA(x, y)
           if (client === null) return useChantier.setState({ machine: monde.machineA(x, y) })
           const { agir, annoncer } = useMagasin.getState()
-          if (agir(p => offrirGouter(p.etat, client))) annoncer('Une boule offerte : ce client reprend patience.')
+          if (agir(p => offrirGouter(surCamion(p.etat) ? vueCamion(p.etat) : p.etat, client))) annoncer('Une boule offerte : ce client reprend patience.')
         },
         quitter: () => {
           useChantier.setState({ derniere: null })

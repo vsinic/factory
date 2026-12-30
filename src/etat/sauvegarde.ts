@@ -13,7 +13,7 @@ const navigateur = (): Stockage | null => {
   }
 }
 
-function lireJson(cle: string, stockage: Stockage | null): unknown {
+export function lireJson(cle: string, stockage: Stockage | null): unknown {
   try {
     return JSON.parse(stockage?.getItem(cle) ?? 'null')
   } catch {

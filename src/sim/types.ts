@@ -34,6 +34,9 @@ export interface Journee {
   coupDeFeu?: number // minutes restantes ; absent = pas encore utilisé aujourd'hui
 }
 
+/** La camionnette, une fois le local acheté. `lieu` null : elle reste au garage. */
+export interface Tournee { lieu: Lieu | null; journee: Journee | null }
+
 export interface Commande { parfum: Parfum; boules: number; prixTotal: number }
 
 export interface Etat {
@@ -62,6 +65,7 @@ export interface Etat {
   evenement: IdEvenement | null
   evenementDemain: IdEvenement | null
   objectif: Objectif | null
+  tournee: Tournee
   objectifsReussis: number
   repere: { servis: number; recette: number; boules: number } // dernière journée, ramenée au beau temps
 }
