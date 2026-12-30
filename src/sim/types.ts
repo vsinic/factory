@@ -83,7 +83,7 @@ export interface Machine {
   x: number // colonne de la case en haut à gauche
   y: number // ligne de la case en haut à gauche
   entrees: Partial<Record<Stade, number>> // ingrédients en attente
-  aromes: Parfum[] // parfums des arômes en attente (turbine)
+  aromes: Parfum[] // parfums des ingrédients en attente (turbine, cellule de froid)
   reste: number // minutes de travail restantes ; 0 = ne travaille pas
   enCours: Lot | null
   sortie: Lot[] // produits finis qui attendent un tapis libre

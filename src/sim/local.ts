@@ -106,6 +106,9 @@ export function departs(l: Local, m: Machine): Tapis[] {
   return trouves
 }
 
+/** Les ingrédients qui donnent son parfum au produit. */
+const PARFUMES: Stade[] = ['arome', 'glace', 'bac']
+
 function accepte(e: Etat, m: Machine, lot: Lot): boolean {
   const besoin = MACHINES[m.type].entrees[lot.stade]
   if (!besoin || m.panne > 0) return false
@@ -116,7 +119,7 @@ function accepte(e: Etat, m: Machine, lot: Lot): boolean {
 function donner(e: Etat, m: Machine, lot: Lot) {
   if (m.type === 'vitrine') { e.stock[lot.parfum]++; return }
   m.entrees[lot.stade] = (m.entrees[lot.stade] ?? 0) + 1
-  if (lot.stade === 'arome') m.aromes.push(lot.parfum)
+  if (PARFUMES.includes(lot.stade)) m.aromes.push(lot.parfum)
 }
 
 /** Les tapis avancent d'une case. On repasse tant que quelque chose bouge : une file pleine avance d'un bloc. */
@@ -154,7 +157,7 @@ function lancer(e: Etat, m: Machine): void {
   if (besoins.some(([s, n]) => (m.entrees[s] ?? 0) < n) || e.argent < coutArrivage(m)) return
   e.argent -= coutArrivage(m)
   for (const [s, n] of besoins) m.entrees[s] = (m.entrees[s] ?? 0) - n
-  const parfum = entrees.arome ? m.aromes.shift() ?? 'vanille' : m.recette
+  const parfum = PARFUMES.some(s => entrees[s]) ? m.aromes.shift() ?? 'vanille' : m.recette
   m.enCours = { stade: produit, parfum, age: 0 }
   m.reste = duree(e, m.type)
 }

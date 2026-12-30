@@ -46,6 +46,14 @@ describe('labo', () => {
     expect(e.stock.vanille).toBe(0)
     expect(e.argent).toBe(0)
   })
+  it('le parfum de l’arrivage d’arômes arrive jusqu’au stock', () => {
+    const { e, l } = depart()
+    l.machines.find(m => m.type === 'arome')!.recette = 'fraise'
+    e.stock.fraise = 0
+    jouer(e, l, 200)
+    expect(e.stock.fraise).toBeGreaterThan(20)
+    expect(e.stock.vanille).toBe(0)
+  })
   it('un tapis qui ne mène nulle part est signalé bouché', () => {
     const { e, l } = depart()
     l.machines = l.machines.filter(m => m.type !== 'cuve')
