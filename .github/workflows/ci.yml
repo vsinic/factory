@@ -59,7 +59,10 @@ jobs:
       PUBLIER: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
+      # L'étiquette « source » rattache le paquet à ce dépôt : sans elle, GHCR peut refuser sa première publication.
+      - run: >-
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+          -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
       - name: Essai avec un vrai PostgreSQL
         run: |
           echo "GLACIER_DB_PASSWORD=ci-jetable" > .env
