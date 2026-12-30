@@ -1,0 +1,22 @@
+[project]
+name = "glacier"
+version = "0.1.0"
+description = "Serveur de sauvegarde du carnet de Mamie Jeanne"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic==1.20.1",
+    "fastapi==0.170.6",
+    "psycopg[binary]==3.3.11",
+    "sqlalchemy==2.1.10",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "httpx==0.29.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

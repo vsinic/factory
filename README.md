@@ -28,8 +28,10 @@ Après chaque tâche : vérifier soi-même ce que dit la ligne « Tu vérifies �
 | `docs/05-interface.md` | Chaque écran, chaque bouton, chaque texte |
 | `docs/06-rendu-3d.md` | Vue isométrique, objets à dessiner, les six effets |
 | `docs/07-mise-en-ligne.md` | Docker et mise en ligne |
+| `docs/09-serveur.md` | API et base de données |
 | `docs/08-versions-suivantes.md` | Salariés, sous-produits, ferme (à ne pas coder en V1) |
-| `taches/phase-0.md` à `phase-6.md` | Le travail, découpé en petites étapes |
+| `taches/phase-0.md` à `phase-7.md` | Le travail, découpé en petites étapes |
 | `reference/code/` | **Les règles du jeu déjà écrites et testées** : à copier, pas à réécrire |
+| `reference/backend/`, `reference/front/` | **Serveur et synchronisation déjà écrits et testés** : à copier |
 | `reference/squelette/` | Configuration du projet, vérifiée (installe, teste et compile) |
 | `reference/maquette/` | La maquette 3D validée : images et code |

@@ -12,7 +12,11 @@ Tu construis le jeu décrit dans `docs/`. Répondre en français.
 
 ## Interdits
 - Ne **jamais** modifier un test pour le faire passer. Ne jamais supprimer un test ni ajouter `.skip`.
-- Ne pas ajouter de dépendance npm. La liste de `reference/squelette/package.json` est complète.
+- Ne pas ajouter de dépendance. Les listes de `reference/squelette/package.json` et
+  `reference/backend/pyproject.toml` sont complètes.
+- Python : uv uniquement (ni pip ni poetry), `uv.lock` commité.
+- Ne jamais modifier une migration déjà commitée : en ajouter une nouvelle.
+- Ne pas ajouter de connexion ou de mot de passe dans l'application : c'est le rôle de nginx.
 - Ne pas changer les versions des paquets.
 - Pas de `any`, pas de `// @ts-ignore`, pas de `// @ts-expect-error`.
 - Pas de `Math.random()` ni de `Date.now()` dans `src/sim/` (le jeu doit être reproductible).
@@ -35,4 +39,6 @@ npm install     # une fois
 npm test        # tests
 npm run build   # vérifie les types et compile
 npm run dev     # le jeu sur http://localhost:5173
+cd backend && uv run pytest                              # tests du serveur
+cd backend && uvx ruff check . && uvx ruff format --check .
 ```

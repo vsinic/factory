@@ -19,10 +19,11 @@ Un été = 12 jours. En hiver : dépenser ses étoiles, acheter le local, puis l
 
 ## Dans la V1
 Camionnette, local, 4 machines + vitrine, tapis, 3 parfums, météo, commandes spéciales, pannes,
-arbre de compétences (Labo, Vente, Carnet), sauvegarde dans le navigateur, rendu 3D isométrique.
+arbre de compétences (Labo, Vente, Carnet), rendu 3D isométrique, sauvegarde dans le navigateur **et sur un
+serveur** (la même partie sur téléphone et ordinateur).
 
 ## Pas dans la V1
-Salariés, sous-produits, ferme, tournée à plusieurs points de vente, serveur de sauvegarde, son.
+Salariés, sous-produits, ferme, tournée à plusieurs points de vente, comptes pour plusieurs joueurs, son.
 
 ## Règles de conception
 - On ne perd jamais la partie. Sans argent ni stock, Mamie Jeanne prête 50 €.

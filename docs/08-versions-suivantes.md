@@ -23,4 +23,4 @@ Poules, vaches, fraisiers, compost. Lait moins cher, label « local et bio ». C
 au lac ravitaillés par le labo. Une enseigne industrielle concurrente. Final : la fête du 15 août.
 
 ## Plus tard
-Sauvegarde partagée téléphone/ordinateur (FastAPI + PostgreSQL), son.
+Comptes pour plusieurs joueurs, son.

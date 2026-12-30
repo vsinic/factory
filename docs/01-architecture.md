@@ -1,7 +1,9 @@
 # Architecture
 
 ## Outils (versions exactes dans `reference/squelette/package.json`)
-TypeScript, Vite, React (menus), Zustand (état), Three.js (vue 3D), Vitest (tests). Pas de serveur en V1.
+TypeScript, Vite, React (menus), Zustand (état), Three.js (vue 3D), Vitest (tests).
+Serveur : Python (uv), FastAPI, SQLAlchemy, Alembic, PostgreSQL 16, pytest. Voir `09-serveur.md`.
+Le serveur ne connaît **aucune règle du jeu** : il range et rend la sauvegarde.
 
 ## Dossiers
 ```
@@ -15,6 +17,11 @@ src/
   etat/horloge.ts     appelle minute() à intervalle régulier
   ui/                 composants React (un par fichier)
   trois/              vue 3D : ne fait que LIRE l'état
+backend/
+  glacier/app.py      l'API
+  glacier/db.py       la table et la connexion
+  glacier/migrations/ évolutions du schéma
+  tests/
 ```
 
 ## Qui importe quoi
