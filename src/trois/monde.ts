@@ -1,0 +1,151 @@
+// La vue 3D : lit la partie et la dessine. Ne modifie jamais la partie.
+import * as THREE from 'three'
+import type { Partie } from '../sim/partie'
+import { Cadrage, type Zone } from './cadrage'
+import { Ciel } from './ciel'
+import { Clients } from './clients'
+import { decorLocal } from './decor/local'
+import { decorPlage } from './decor/plage'
+import { Effets, type Qualite } from './effets'
+import { groupe } from './formes'
+import { Machines } from './machines'
+import { caseSous, centre, type Case } from './repere'
+import { VueTapis } from './tapis'
+
+export class Monde {
+  readonly toile: HTMLCanvasElement
+  readonly cadrage = new Cadrage()
+  private readonly rendu = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  private readonly scene = new THREE.Scene()
+  private readonly ciel = new Ciel(this.scene, this.rendu)
+  private readonly effets = new Effets(this.rendu, this.scene, this.cadrage.camera, this.ciel.soleil)
+  private readonly clients = new Clients()
+  private readonly machines = new Machines()
+  private readonly tapis = new VueTapis()
+  private readonly plage = groupe(this.scene)
+  private readonly local = groupe(this.scene)
+  private readonly curseur = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.1, 1),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false }),
+  )
+  private chapitre: 1 | 2 | 0 = 0
+  private aRedessiner = true
+  private enJeu = false
+  private minute = -1
+  private tic = 0
+  private dureeMinute = 300
+  private fraction = 0
+  private image = 0
+
+  constructor(private readonly parent: HTMLElement) {
+    this.toile = this.rendu.domElement
+    parent.append(this.toile)
+    this.rendu.shadowMap.enabled = true
+    this.rendu.shadowMap.type = THREE.PCFShadowMap
+    this.curseur.visible = false
+    this.scene.add(this.clients.groupe, this.curseur)
+    this.local.add(this.machines.groupe, this.tapis.groupe)
+    this.image = requestAnimationFrame(this.boucle)
+  }
+
+  /** `msParMinute` : null quand le temps est arrêté. */
+  actualiser({ etat, local }: Partie, msParMinute: number | null): void {
+    if (this.chapitre !== etat.chapitre) this.changerDecor(etat.chapitre)
+    this.ciel.regler(etat.meteo, etat.chapitre)
+    this.clients.actualiser(etat)
+    if (etat.chapitre === 2) {
+      this.machines.actualiser(local, etat)
+      this.tapis.actualiser(local, etat)
+    }
+    const minute = etat.journee?.minute ?? -1
+    if (minute !== this.minute) {
+      this.minute = minute
+      this.tic = performance.now()
+      this.fraction = 0
+    }
+    this.enJeu = etat.phase === 'journee' && msParMinute !== null
+    if (msParMinute !== null) this.dureeMinute = msParMinute
+    this.aRedessiner = true
+  }
+
+  private changerDecor(chapitre: 1 | 2): void {
+    this.chapitre = chapitre
+    const g = chapitre === 1 ? this.plage : this.local
+    if (!g.userData.pret) {
+      g.add(chapitre === 1 ? decorPlage() : decorLocal())
+      g.userData.pret = true
+    }
+    this.plage.visible = chapitre === 1
+    this.local.visible = chapitre === 2
+    if (chapitre === 1) this.cadrage.cibler([-8.5, -1.5, -6.5], [8.5, 2.2, 6.5])
+    else this.cadrage.cibler([-6.3, -0.5, -5.3], [6.1, 2.8, 7.2])
+  }
+
+  redimensionner(l: number, h: number, zone: Zone): void {
+    if (l < 1 || h < 1) return
+    const ratio = Math.min(devicePixelRatio, 2)
+    this.rendu.setPixelRatio(ratio)
+    this.rendu.setSize(l, h)
+    this.effets.redimensionner(Math.floor(l * ratio), Math.floor(h * ratio))
+    this.cadrage.placer(l, h, zone)
+    this.aRedessiner = true
+  }
+
+  qualite(q: Qualite): void {
+    this.effets.qualite(q)
+    this.ciel.ombres(q === 'haute' ? 4096 : 2048)
+    this.aRedessiner = true
+  }
+
+  redessiner(): void { this.aRedessiner = true }
+
+  private rayon(x: number, y: number): THREE.Raycaster {
+    const r = new THREE.Raycaster()
+    const { clientWidth: l, clientHeight: h } = this.toile
+    r.setFromCamera(new THREE.Vector2((x / l) * 2 - 1, 1 - (y / h) * 2), this.cadrage.camera)
+    return r
+  }
+
+  caseA(x: number, y: number): Case | null {
+    const p = this.rayon(x, y).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.06), new THREE.Vector3())
+    return p && this.chapitre === 2 ? caseSous(p.x, p.z) : null
+  }
+
+  /** Identifiant de la machine dessinée sous ce point de l'écran. */
+  machineA(x: number, y: number): number | null {
+    if (this.chapitre !== 2) return null
+    let o: THREE.Object3D | null = this.rayon(x, y).intersectObject(this.machines.groupe, true)[0]?.object ?? null
+    while (o && o.userData.machine === undefined) o = o.parent
+    return o ? (o.userData.machine as number) : null
+  }
+
+  surligner(zone: { x: number; y: number; l: number; h: number; possible: boolean } | null): void {
+    this.curseur.visible = zone !== null
+    if (zone) {
+      const [x, z] = centre(zone.x, zone.y, zone.l, zone.h)
+      this.curseur.position.set(x, 0.14, z)
+      this.curseur.scale.set(zone.l, 1, zone.h)
+      this.curseur.material.color.set(zone.possible ? '#35c759' : '#ff3b30')
+    }
+    this.aRedessiner = true
+  }
+
+  private readonly boucle = (t: number) => {
+    this.image = requestAnimationFrame(this.boucle)
+    const anime = this.enJeu || (this.chapitre === 2 && this.machines.enMouvement)
+    if (!anime && !this.aRedessiner) return // rien n'a bougé : on économise la batterie
+    this.aRedessiner = false
+    if (this.enJeu) this.fraction = Math.min(1, (t - this.tic) / this.dureeMinute)
+    this.tapis.animer(Math.max(0, this.fraction))
+    this.machines.animer(t / 1000)
+    if (this.enJeu) this.clients.animer(t / 1000)
+    this.effets.dessiner()
+  }
+
+  detruire(): void {
+    cancelAnimationFrame(this.image)
+    this.effets.detruire()
+    this.rendu.dispose()
+    this.toile.remove()
+  }
+}

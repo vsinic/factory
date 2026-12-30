@@ -15,7 +15,9 @@ src/
   etat/magasin.ts     le « store » Zustand : la partie + les actions
   etat/sauvegarde.ts  lecture/écriture dans localStorage
   etat/horloge.ts     appelle minute() à intervalle régulier
-  ui/                 composants React (un par fichier)
+  etat/chantier.ts    outil en cours dans le labo (poser, relier, démolir)
+  etat/synchro.ts     échanges avec le serveur
+  ui/                 composants React (un par fichier), dont Vue3D.tsx qui héberge la vue 3D
   trois/              vue 3D : ne fait que LIRE l'état
 backend/
   glacier/app.py      l'API
@@ -28,7 +30,7 @@ backend/
 | Dossier | Peut importer |
 |---|---|
 | `sim/` | seulement `sim/` |
-| `etat/` | `sim/`, zustand |
+| `etat/` | `sim/`, `trois/repere` (calculs de cases), zustand |
 | `trois/` | `sim/` (types et données), `three` |
 | `ui/` | `sim/`, `etat/`, `trois/`, react |
 

@@ -29,6 +29,12 @@ def envoyer(client, revision, partie=PARTIE):
     return client.put("/api/sauvegarde", json={"revision_connue": revision, "partie": partie})
 
 
+def reussir(client, revision):
+    reponse = envoyer(client, revision)
+    assert reponse.status_code == 200
+    assert reponse.json() == {"revision": revision + 1}
+
+
 def test_sante(client):
     assert client.get("/api/sante").json() == {"ok": True}
 
@@ -38,21 +44,21 @@ def test_vide_au_depart(client):
 
 
 def test_aller_retour(client):
-    assert envoyer(client, 0).json() == {"revision": 1}
+    reussir(client, 0)
     lu = client.get("/api/sauvegarde").json()
     assert lu["revision"] == 1
     assert lu["partie"] == PARTIE
 
 
 def test_mise_a_jour(client):
-    envoyer(client, 0)
-    assert envoyer(client, 1).json() == {"revision": 2}
+    reussir(client, 0)
+    reussir(client, 1)
 
 
 @pytest.mark.parametrize("perimee", [0, 1, 7])
 def test_conflit(client, perimee):
-    envoyer(client, 0)
-    envoyer(client, 1)
+    reussir(client, 0)
+    reussir(client, 1)
     reponse = envoyer(client, perimee)
     assert reponse.status_code == 409
     assert reponse.json() == {"revision": 2}

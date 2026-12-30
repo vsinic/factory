@@ -3,13 +3,22 @@
 Jeu de navigateur : tu arrives à Vieux-Boucau-les-Bains avec la vieille camionnette de glaces de ta
 grand-mère et son carnet de recettes à moitié illisible. Tu vends, tu ouvres un labo, tu l'automatises.
 
-**Ce dépôt contient le plan, pas encore le jeu.** Une IA le construit en suivant `taches/`, dans l'ordre.
+**La V1 est jouable** : camionnette, local avec labo, arbre de compétences, sauvegarde partagée.
+Le plan suivi est dans `docs/` et `taches/` (T01 à T37 faites ; T38, la mise en ligne, reste à faire).
 
-## Comment s'en servir avec une IA
+## Jouer en local
+
+```bash
+npm install && npm run dev      # http://localhost:5173, sauvegarde dans le navigateur seulement
+```
+Avec le serveur et la base : `cp .env.example .env`, changer le mot de passe, puis
+`docker compose -f compose.dev.yml up --build` et http://127.0.0.1:8080.
+
+## Continuer avec une IA
 
 Donner **une seule tâche à la fois**, avec ce message (remplacer le numéro) :
 
-> Lis AGENTS.md en entier. Puis fais la tâche T01 de taches/phase-0.md, et seulement celle-là.
+> Lis AGENTS.md en entier. Puis fais la tâche T38 de taches/phase-7.md, et seulement celle-là.
 > Lis les documents qu'elle cite avant de coder. À la fin, lance la vérification de la tâche et
 > copie-moi sa sortie. Ne commence pas la tâche suivante.
 

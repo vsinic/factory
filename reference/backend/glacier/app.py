@@ -63,7 +63,8 @@ def creer_app(moteur: Engine | None = None) -> FastAPI:
                 .values(revision=nouvelle, contenu=envoi.partie, modifie_le=func.now())
             )
         with moteur.begin() as c:
-            if c.execute(requete).rowcount == 1:
+            # RETURNING et non rowcount : ce dernier vaut -1 pour un INSERT ... ON CONFLICT
+            if c.execute(requete.returning(t.c.revision)).scalar() is not None:
                 return {"revision": nouvelle}
             actuelle = c.execute(select(t.c.revision).where(t.c.id == ID)).scalar() or 0
         return JSONResponse({"revision": actuelle}, status_code=409)
