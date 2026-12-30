@@ -1,0 +1,42 @@
+# Architecture
+
+## Outils (versions exactes dans `reference/squelette/package.json`)
+TypeScript, Vite, React (menus), Zustand (état), Three.js (vue 3D), Vitest (tests). Pas de serveur en V1.
+
+## Dossiers
+```
+src/
+  main.tsx            point d'entrée
+  App.tsx             choisit l'écran selon la phase
+  styles.css
+  sim/                règles du jeu, TypeScript pur (copiées de reference/code/)
+  etat/magasin.ts     le « store » Zustand : la partie + les actions
+  etat/sauvegarde.ts  lecture/écriture dans localStorage
+  etat/horloge.ts     appelle minute() à intervalle régulier
+  ui/                 composants React (un par fichier)
+  trois/              vue 3D : ne fait que LIRE l'état
+```
+
+## Qui importe quoi
+| Dossier | Peut importer |
+|---|---|
+| `sim/` | seulement `sim/` |
+| `etat/` | `sim/`, zustand |
+| `trois/` | `sim/` (types et données), `three` |
+| `ui/` | `sim/`, `etat/`, `trois/`, react |
+
+## Le sens des données
+```
+clic → action du magasin → fonction de sim/ (modifie la partie) → version + 1 → React et la vue 3D relisent
+```
+Les fonctions de `sim/` **modifient** l'objet `Partie` directement. Pour que React le voie, le magasin
+incrémente un compteur `version` après chaque appel. Les composants s'abonnent à `version`.
+
+## Le temps
+Une « minute » de jeu = un appel à `minute(partie)`.
+| Vitesse | Intervalle réel | Journée de 600 minutes |
+|---|---|---|
+| Pause | aucun appel | |
+| ×1 | 300 ms | 3 min |
+| ×3 | 100 ms | 1 min |
+Au démarrage d'une journée la vitesse est ×1. Si l'onglet est caché (`document.hidden`), ne pas appeler `minute`.

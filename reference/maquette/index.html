@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{margin:0;overflow:hidden;font-family:'Segoe Print','Comic Neue','DejaVu Sans',cursive;color:#4a3426}
+.page{position:fixed;background:#fffaf0;border-radius:16px;box-shadow:0 8px 22px #0002;padding:14px 20px;background-image:repeating-linear-gradient(transparent 0 27px,#d6e6f2 27px 28px);line-height:28px;font-size:18px}
+.page b{font-size:22px;color:#c8443f}
+#a{top:22px;left:22px;width:270px}#b{bottom:22px;right:22px;width:290px}
+.bar{position:fixed;top:22px;right:22px;display:flex;gap:10px}.pill{background:#fffaf0;border-radius:30px;padding:9px 18px;font:bold 19px sans-serif;box-shadow:0 5px 14px #0002}
+</style>
+<div class="bar"></div><div class="page" id="a"></div><div class="page" id="b"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="scene.js"></script>
+<script>
+const c = location.hash !== '#local';
+document.querySelector('.bar').innerHTML = (c?['120 €','☀ 27 °C','★ 0']:['2 450 €','☀ 34 °C','★ 7']).map(t=>`<div class="pill">${t}</div>`).join('');
+a.innerHTML = c ? '<b>Été 1 : la camionnette</b><br>Plage, 11 h 40<br>4 clients dans la file' : '<b>Été 2 : le petit local</b><br>Canicule annoncée<br>5 machines en marche';
+b.innerHTML = c ? '<b>Carnet de Mamie Jeanne</b><br>Vanille… <i>page tachée</i><br>Fraise : il reste 12 boules' : '<b>Carnet de Mamie Jeanne</b><br>Vanille retrouvée !<br>Les blancs d\'œufs s\'accumulent…';
+</script>

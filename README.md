@@ -1,0 +1,35 @@
+# Le carnet de Mamie Jeanne
+
+Jeu de navigateur : tu arrives à Vieux-Boucau-les-Bains avec la vieille camionnette de glaces de ta
+grand-mère et son carnet de recettes à moitié illisible. Tu vends, tu ouvres un labo, tu l'automatises.
+
+**Ce dépôt contient le plan, pas encore le jeu.** Une IA le construit en suivant `taches/`, dans l'ordre.
+
+## Comment s'en servir avec une IA
+
+Donner **une seule tâche à la fois**, avec ce message (remplacer le numéro) :
+
+> Lis AGENTS.md en entier. Puis fais la tâche T01 de taches/phase-0.md, et seulement celle-là.
+> Lis les documents qu'elle cite avant de coder. À la fin, lance la vérification de la tâche et
+> copie-moi sa sortie. Ne commence pas la tâche suivante.
+
+Après chaque tâche : vérifier soi-même ce que dit la ligne « Tu vérifies », puis commiter.
+
+## Contenu
+
+| Fichier | Contenu |
+|---|---|
+| `AGENTS.md` | Règles que l'IA doit toujours respecter |
+| `docs/00-vision.md` | Histoire, boucle de jeu, ce qui est dans la V1 |
+| `docs/01-architecture.md` | Outils, dossiers, qui a le droit d'importer quoi |
+| `docs/02-regles-vente.md` | Journée, clients, stock, météo, argent (chapitre 1 et 2) |
+| `docs/03-regles-labo.md` | Grille, machines, tapis, fonte, pannes (chapitre 2) |
+| `docs/04-progression.md` | Étoiles, arbre de compétences, passage au local, sauvegarde |
+| `docs/05-interface.md` | Chaque écran, chaque bouton, chaque texte |
+| `docs/06-rendu-3d.md` | Vue isométrique, objets à dessiner, les six effets |
+| `docs/07-mise-en-ligne.md` | Docker et mise en ligne |
+| `docs/08-versions-suivantes.md` | Salariés, sous-produits, ferme (à ne pas coder en V1) |
+| `taches/phase-0.md` à `phase-6.md` | Le travail, découpé en petites étapes |
+| `reference/code/` | **Les règles du jeu déjà écrites et testées** : à copier, pas à réécrire |
+| `reference/squelette/` | Configuration du projet, vérifiée (installe, teste et compile) |
+| `reference/maquette/` | La maquette 3D validée : images et code |
