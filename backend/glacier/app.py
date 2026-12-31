@@ -17,6 +17,17 @@ ID = 1
 STATIQUE = Path(__file__).resolve().parent.parent / "static"
 
 
+class Interface(StaticFiles):
+    """La page est revérifiée à chaque visite, sinon Safari garde l'ancienne après une mise à jour.
+    Les fichiers de assets/ changent de nom à chaque version : eux peuvent rester en cache."""
+
+    def file_response(self, full_path, *args, **kwargs):
+        reponse = super().file_response(full_path, *args, **kwargs)
+        if Path(full_path).parent.name != "assets":
+            reponse.headers["Cache-Control"] = "no-cache"
+        return reponse
+
+
 class Envoi(BaseModel):
     revision_connue: int
     partie: dict
@@ -70,5 +81,5 @@ def creer_app(moteur: Engine | None = None) -> FastAPI:
         return JSONResponse({"revision": actuelle}, status_code=409)
 
     if STATIQUE.is_dir():
-        app.mount("/", StaticFiles(directory=STATIQUE, html=True), name="interface")
+        app.mount("/", Interface(directory=STATIQUE, html=True), name="interface")
     return app
