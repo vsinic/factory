@@ -3,14 +3,14 @@ import { useMagasin, usePartie } from '../etat/magasin'
 import { NOM_MACHINE, NOM_PRODUIT } from '../etat/noms'
 import { connus } from '../sim/camion'
 import { LOCAL, MACHINES } from '../sim/donnees'
-import { duree, entretenir } from '../sim/local'
+import { departs, duree, entretenir } from '../sim/local'
 import { peutProduire, type Partie } from '../sim/partie'
 import type { Machine, Stade } from '../sim/types'
 import { euros, majuscule } from './format'
 import { cadences, recette } from './recette'
 
-function etatMachine(m: Machine): string {
-  if (m.sortie.length && !m.enCours) return 'A fini, mais aucun tapis libre ne part d’elle.'
+function etatMachine(m: Machine, relie: boolean): string {
+  if (m.sortie.length && !m.enCours) return relie ? 'En pause, tout va bien : son tapis est plein, la suite a assez d’avance.' : 'Aucun tapis ne part d’elle : relie-la.'
   if (m.panne > 0) return `En panne encore ${m.panne} min.`
   if (m.type === 'vitrine') return 'Les bacs qui arrivent ici sont prêts à vendre.'
   if (m.enCours) return `En train de fabriquer, encore ${m.reste} min.`
@@ -33,19 +33,20 @@ export function FicheMachine() {
       <p><b>{recette(etat, m.type)}</b></p>
       {c.entre && <p className="note">Entre : {c.entre}</p>}
       {c.sort && <p className="note">Sort : {c.sort}. Rendement : {Math.round(m.rendement * 100)} %</p>}
-      <p>{etatMachine(m)}</p>
+      <p>{etatMachine(m, departs(local, m).length > 0)}</p>
       {attente && <p className="note">En attente : {attente}</p>}
       {m.enCours && <progress max={duree(etat, m.type)} value={duree(etat, m.type) - m.reste} />}
       {m.type === 'arome' && (
         <>
           <h3>Parfum livré</h3>
-          <div className="choix">
+          <div className="choix parfums">
             {connus(etat).map(p => (
               <button key={p} className="secondaire" aria-pressed={m.recette === p} disabled={!peutProduire(etat, p)} onClick={() => surMachine((_, x) => { x.recette = p })}>
                 {majuscule(p)}<small>{peutProduire(etat, p) ? `${euros(LOCAL.prixArome[p])} l’arôme` : 'page tachée'}</small>
               </button>
             ))}
           </div>
+          <p className="note">Le nouveau parfum arrive après les arômes déjà en route.</p>
         </>
       )}
       {m.alerte && (

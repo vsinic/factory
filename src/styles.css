@@ -92,6 +92,8 @@ section .ligne { margin-top: 6px; }
 .regard { flex: none; align-self: flex-start; display: flex; gap: 4px; padding: 4px; }
 .regard button { background: none; font-size: 14px; padding: 4px 10px; }
 .regard button[aria-pressed='true'] { background: #2f7f6e; color: #fff; }
+.choix.parfums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.parfums > button { font-size: 14px; line-height: 18px; padding: 6px 4px; }
 .chaine { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .chaine li { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #e3f3ee; border-radius: 12px; padding: 4px 6px 4px 12px; line-height: 19px; }
 .chaine li.lente { background: #fbe3b0; }
