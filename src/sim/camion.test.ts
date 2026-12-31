@@ -24,11 +24,11 @@ describe('camionnette', () => {
     expect(e.argent).toBe(12000)
     expect(stockTotal(e)).toBe(0)
   })
-  it('achète un bac : 40 boules pour 18 €', () => {
+  it('achète un bac : 40 boules au prix du parfum chez le grossiste', () => {
     const e = nouvellePartie(1)
     expect(acheterBac(e, 'fraise')).toBe(true)
     expect(e.stock.fraise).toBe(40)
-    expect(e.argent).toBe(10200)
+    expect(e.argent).toBe(9900)
   })
   it('refuse le 7e bac (240 boules maximum)', () => {
     const e = nouvellePartie(1)

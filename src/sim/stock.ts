@@ -14,16 +14,26 @@ export const connus = (e: Etat) => PARFUMS.filter(p => SUPPLEMENT_PARFUM[p] === 
 
 /** Parfums que les clients peuvent demander. Au local : ceux qu'on sait faire ou qu'on a en stock. */
 export function carte(e: Etat): Parfum[] {
-  return e.chapitre === 1 ? connus(e) : connus(e).filter(p => peutProduire(e, p) || e.stock[p] > 0)
+  const possibles = e.chapitre === 1 ? connus(e) : connus(e).filter(p => peutProduire(e, p) || e.stock[p] > 0)
+  const choisis = possibles.filter(p => !e.parfumsCoupes.includes(p))
+  return choisis.length ? choisis : possibles // jamais de carte vide
+}
+
+/** Retire ou remet un parfum. Il en reste toujours au moins un à la carte. */
+export function basculerParfum(e: Etat, p: Parfum): boolean {
+  if (e.parfumsCoupes.includes(p)) e.parfumsCoupes = e.parfumsCoupes.filter(x => x !== p)
+  else if (carte(e).some(x => x !== p)) e.parfumsCoupes.push(p)
+  else return false
+  return true
 }
 
 export const stockTotal = (e: Etat) => PARFUMS.reduce((s, p) => s + e.stock[p], 0)
 
 export function acheterBac(e: Etat, p: Parfum): boolean {
   if (e.phase !== 'matin' && e.phase !== 'journee') return false
-  if (!connus(e).includes(p) || e.argent < prixBac(e)) return false
+  if (!connus(e).includes(p) || e.parfumsCoupes.includes(p) || e.argent < prixBac(e, p)) return false
   if (stockTotal(e) + REGLES.boulesParBac > capacite(e)) return false
-  e.argent -= prixBac(e)
+  e.argent -= prixBac(e, p)
   e.stock[p] += REGLES.boulesParBac
   return true
 }
@@ -31,7 +41,7 @@ export function acheterBac(e: Etat, p: Parfum): boolean {
 /** Achète des bacs, toujours du parfum le plus rare, tant qu'il y a de la place et de l'argent. */
 export function remplir(e: Etat): boolean {
   let achats = 0
-  const choix = e.chapitre === 1 ? connus(e) : carte(e)
+  const choix = carte(e)
   while (acheterBac(e, choix.reduce((a, b) => (e.stock[a] <= e.stock[b] ? a : b)))) achats++
   return achats > 0
 }

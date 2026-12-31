@@ -1,12 +1,12 @@
 // Règles de vente : journées, clients, stock. Sert au chapitre 1 ET au chapitre 2.
-import { addition, affluence, dureeService, fileMax, loyer, niveau, patience, perteNuit, present, salaires, talent } from './bonus'
-import { AFFLUENCE, CHANCE_SUPPLEMENT, METEO, PARFUMS, REGLES, SUPPLEMENTS } from './donnees'
+import { addition, affluence, dureeService, fileMax, loyer, niveau, patience, perteNuit, present, prixBac, salaires, talent } from './bonus'
+import { AFFLUENCE, CHANCE_SUPPLEMENT, EVENEMENTS, METEO, PARFUMS, PART_TENDANCE, REGLES, SUPPLEMENTS } from './donnees'
 import { bilan, PREMIER_OBJECTIF, tirerEvenement, tirerObjectif } from './quotidien'
 import { tirer } from './rng'
 import { carte, stockTotal } from './stock'
 import type { Etat, Meteo } from './types'
 
-export { accepterCommande, acheterBac, carte, connus, peutProduire, remplir, reparerCamion, stockTotal } from './stock'
+export { accepterCommande, acheterBac, basculerParfum, carte, connus, peutProduire, remplir, reparerCamion, stockTotal } from './stock'
 
 const borner = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x))
 
@@ -24,7 +24,7 @@ export function nouvellePartie(graine: number): Etat {
   const e: Etat = {
     version: 1, rng: graine, ete: 1, jour: 1, phase: 'matin', chapitre: 1,
     argent: REGLES.argentDepart, argentDebutEte: REGLES.argentDepart, reputation: 50, etoiles: 0,
-    competences: [], stock: { vanille: 0, fraise: 0, chocolat: 0, citron: 0, caramel: 0, pistache: 0 }, prix: REGLES.prixDepart,
+    competences: [], parfumsCoupes: [], stock: { vanille: 0, fraise: 0, chocolat: 0, citron: 0, caramel: 0, pistache: 0 }, prix: REGLES.prixDepart,
     lieu: 'plage', meteo: 'soleil', meteoDemain: 'soleil', panneCamion: false, commande: null, journee: null,
     tournee: { lieu: 'plage', journee: null }, ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
     objectif: { ...PREMIER_OBJECTIF }, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
@@ -69,9 +69,11 @@ export function minuteVente(e: Etat): void {
   // 1. arrivée d'un client
   if (tirer(e) < chanceClient(e, j.minute)) {
     const r = tirer(e)
-    const boules = r < 0.5 ? 1 : r < 0.9 ? 2 : 3
+    const boules = e.evenement === 'troisboules' ? 3 : r < 0.5 ? 1 : r < 0.9 ? 2 : 3
     const choix = carte(e)
-    const parfum = choix[Math.floor(tirer(e) * choix.length)]
+    const mode = EVENEMENTS.find(v => v.id === e.evenement)?.parfum
+    const suit = mode !== undefined && choix.includes(mode) && tirer(e) < PART_TENDANCE
+    const parfum = suit ? mode : choix[Math.floor(tirer(e) * choix.length)]
     let extra = 0
     for (const [id, prix] of SUPPLEMENTS) if (niveau(e, id) > 0 && tirer(e) < CHANCE_SUPPLEMENT) extra += prix
     j.prochain = (j.prochain ?? 0) + 1
@@ -159,7 +161,7 @@ function preparerMatin(e: Etat) {
     const boules = 30 + Math.floor(tirer(e) * 4) * 10
     e.commande = { parfum, boules, prixTotal: Math.round(boules * e.prix * 1.5) }
   }
-  if (e.argent < REGLES.prixBac && stockTotal(e) < REGLES.boulesParBac) e.argent += REGLES.aideMamie
+  if (e.argent < Math.min(...carte(e).map(p => prixBac(e, p))) && stockTotal(e) < REGLES.boulesParBac) e.argent += REGLES.aideMamie
 }
 
 export function jourSuivant(e: Etat): void {

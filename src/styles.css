@@ -76,6 +76,7 @@ section .ligne { margin-top: 6px; }
 .bac small { grid-column: 1 / -1; }
 .bac:disabled { opacity: 1; } .bac:disabled small { opacity: 0.45; }
 .bac.vide { background: #fbd9d3; }
+.bac.coupe { background: #e8e2d8; color: #7a6a5c; }
 
 .liste { display: flex; flex-direction: column; gap: 8px; }
 .achat { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #ead9bd; padding-top: 8px; line-height: 21px; }

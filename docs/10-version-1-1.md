@@ -58,3 +58,12 @@ on les range en les ramenant dans la boîte (remises gratuitement ensuite) ou on
 - Atelier, au local : Fournisseur du village, Mélangeur rapide, Grand froid, Contrat d'entretien. Partout : Bocal à pourboires.
 
 Labo en briques à faire glisser : validé par Valentin le 31/12, mis en ligne.
+
+### Événements, carte et grossiste (31/12)
+
+- Calendrier : Fête de la musique (jour 3), 14 juillet (jour 6), 15 août (jour 9), annoncés la veille.
+- Surprises : tendances TikTok par parfum (la plupart des clients le réclament), défi des trois boules,
+  influenceur au lac, course landaise au marché.
+- On peut retirer un parfum de la carte : plus d'achat ni de demande, un peu moins de monde pour les parfums en option.
+- Prix du bac par parfum : vanille 15 €, chocolat 18 €, citron 19 €, fraise 21 €, caramel 23 €, pistache 29 €.
+- Nouveaux décors de la camionnette : plage (dunes, poste de secours), lac marin (île, passerelle), mail André Rigale.

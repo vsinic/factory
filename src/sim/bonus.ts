@@ -1,8 +1,8 @@
 // Tout ce que l'équipe, l'atelier, les talents et les événements changent aux règles de vente.
 import {
-  EVENEMENTS, LOYER, PARFUMS, PRIX_BAC_PROMO, REGLES, SALARIES, SUPPLEMENT_PARFUM,
+  EVENEMENTS, LOYER, PARFUMS, PART_PROMO, PRIX_BAC, REGLES, SALARIES, SUPPLEMENT_PARFUM,
 } from './donnees'
-import type { Client, Etat, IdAmelioration, IdSalarie } from './types'
+import type { Client, Etat, IdAmelioration, IdSalarie, Parfum } from './types'
 
 export const talent = (e: Etat, id: string) => e.competences.includes(id)
 export const niveau = (e: Etat, id: IdAmelioration) => e.ameliorations[id] ?? 0
@@ -17,7 +17,7 @@ export function present(e: Etat, id: IdSalarie): boolean {
 
 export const capacite = (e: Etat, chapitre = e.chapitre) => REGLES.capaciteStock[chapitre] + 80 * niveau(e, 'glaciere')
 export const fileMax = (e: Etat) => (talent(e, 'vente2') ? 9 : REGLES.fileMax) + 2 * niveau(e, 'comptoir')
-export const prixBac = (e: Etat) => (e.evenement === 'promo' ? PRIX_BAC_PROMO : REGLES.prixBac)
+export const prixBac = (e: Etat, p: Parfum) => Math.round(PRIX_BAC[p] * (e.evenement === 'promo' ? PART_PROMO : 1))
 export const loyer = (e: Etat) => Math.round(LOYER[e.lieu] * (present(e, 'kevin') ? 0.5 : 1))
 export const salaires = (e: Etat) => SALARIES.reduce((s, x) => s + (present(e, x.id) ? x.salaire : 0), 0)
 
@@ -39,7 +39,7 @@ export function perteNuit(e: Etat): number {
 
 /** Multiplie le nombre de clients. */
 export function affluence(e: Etat, minute: number): number {
-  const parfumsEnPlus = PARFUMS.filter(p => SUPPLEMENT_PARFUM[p] !== undefined && niveau(e, p as IdAmelioration) > 0).length
+  const parfumsEnPlus = PARFUMS.filter(p => SUPPLEMENT_PARFUM[p] !== undefined && niveau(e, p as IdAmelioration) > 0 && !e.parfumsCoupes.includes(p)).length
   const v = EVENEMENTS.find(x => x.id === e.evenement)
   const actif = v && (!v.heures || (minute >= v.heures[0] && minute < v.heures[1]))
   return (1 + 0.1 * niveau(e, 'enseigne')) * (1 + 0.05 * parfumsEnPlus)

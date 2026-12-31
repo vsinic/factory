@@ -3,6 +3,9 @@ import type { IdAmelioration, IdEvenement, IdSalarie, Lieu, Meteo, Parfum, Stade
 
 export const PARFUMS: Parfum[] = ['vanille', 'fraise', 'chocolat', 'citron', 'caramel', 'pistache']
 
+/** Prix d'un bac chez le grossiste. */
+export const PRIX_BAC: Record<Parfum, number> = { vanille: 1500, chocolat: 1800, fraise: 2100, citron: 1900, caramel: 2300, pistache: 2900 }
+
 export const REGLES = {
   joursParEte: 12,
   minutesParJour: 600,
@@ -12,7 +15,6 @@ export const REGLES = {
   prixMax: 400,
   pasPrix: 10,
   boulesParBac: 40,
-  prixBac: 1800,
   capaciteStock: { 1: 240, 2: 400 },
   fileMax: 6,
   dureeService: 3,
@@ -135,8 +137,15 @@ export const PLACES_EQUIPE = { 1: 1, 2: 3 } as const
 
 /** Annoncés la veille. `lieux` : multiplie les clients. `heures` : seulement entre ces minutes. */
 export interface Evenement {
+  parfum?: Parfum // tendance : ce que les clients réclament
+  jour?: number // rendez-vous à date fixe, jamais tiré au sort
   id: IdEvenement; nom: string; texte: string; lieux: Partial<Record<Lieu, number>>; heures?: [number, number]; chapitres: (1 | 2)[]
 }
+const tendance = (id: IdEvenement, parfum: Parfum, nom: string): Evenement => ({
+  id, parfum, nom, texte: 'La plupart des clients le réclament, et il vient plus de monde.',
+  lieux: { plage: 1.25, lac: 1.25, marche: 1.25, boutique: 1.25 }, chapitres: [1, 2],
+})
+
 export const EVENEMENTS: Evenement[] = [
   { id: 'vagues', nom: 'Belles vagues', texte: 'Les surfeurs débarquent : 40 % de clients en plus à la plage.', lieux: { plage: 1.4, boutique: 1.15 }, chapitres: [1, 2] },
   { id: 'car', nom: 'Un car de touristes', texte: 'Deux fois plus de monde entre 11 h et 13 h à la plage.', lieux: { plage: 2, boutique: 2 }, heures: [120, 240], chapitres: [1, 2] },
@@ -145,6 +154,21 @@ export const EVENEMENTS: Evenement[] = [
   { id: 'concurrent', nom: 'Un concurrent à la plage', texte: 'Un autre glacier s’installe à la plage : moitié moins de clients là-bas.', lieux: { plage: 0.5 }, chapitres: [1, 2] },
   { id: 'guepes', nom: 'Invasion de guêpes', texte: 'Les clients patientent 5 minutes de moins.', lieux: {}, chapitres: [1, 2] },
   { id: 'journaliste', nom: 'Une journaliste goûte', texte: 'Ta réputation bouge deux fois plus vite, en bien comme en mal.', lieux: {}, chapitres: [1, 2] },
-  { id: 'promo', nom: 'Promotion chez le grossiste', texte: 'Le bac est à 12 € au lieu de 18 €.', lieux: {}, chapitres: [1, 2] },
+  { id: 'promo', nom: 'Promotion chez le grossiste', texte: 'Tous les bacs sont un tiers moins chers.', lieux: {}, chapitres: [1, 2] },
+  { id: 'influenceur', nom: 'Un influenceur au lac', texte: 'Ses abonnés débarquent : deux fois plus de monde au lac.', lieux: { lac: 2 }, chapitres: [1, 2] },
+  { id: 'troisboules', nom: 'Défi TikTok des trois boules', texte: 'Tout le monde commande trois boules.', lieux: {}, chapitres: [1, 2] },
+  { id: 'courses', nom: 'Course landaise aux arènes', texte: 'Le bourg se remplit : 60 % de clients en plus au marché et à la boutique.', lieux: { marche: 1.6, boutique: 1.6 }, chapitres: [1, 2] },
+  tendance('tiktok_fraise', 'fraise', 'La fraise fait le buzz sur TikTok'),
+  tendance('tiktok_chocolat', 'chocolat', 'Le chocolat fait le buzz sur TikTok'),
+  tendance('tiktok_citron', 'citron', 'Le citron glacé devient viral'),
+  tendance('tiktok_caramel', 'caramel', 'Le caramel fait le buzz sur TikTok'),
+  tendance('tiktok_pistache', 'pistache', 'La pistache est partout sur TikTok'),
+  // Les rendez-vous du calendrier : toujours les mêmes jours, annoncés la veille.
+  { id: 'musique', jour: 3, nom: 'Fête de la musique', texte: 'À partir de 16 h, la foule sort : plage, lac et boutique débordent.', lieux: { plage: 2, lac: 2.5, boutique: 2 }, heures: [420, 600], chapitres: [1, 2] },
+  { id: 'juillet', jour: 6, nom: '14 juillet', texte: 'Grand monde dès 15 h en attendant le feu d’artifice sur le lac.', lieux: { plage: 1.8, lac: 2.5, boutique: 1.6 }, heures: [360, 600], chapitres: [1, 2] },
+  { id: 'aout', jour: 9, nom: '15 août', texte: 'Le plus gros jour de l’été : du monde partout, toute la journée.', lieux: { plage: 2, lac: 1.8, marche: 1.8, boutique: 1.7 }, chapitres: [1, 2] },
 ]
-export const PRIX_BAC_PROMO = 1200
+/** Part d'une promotion sur le prix d'un bac. */
+export const PART_PROMO = 2 / 3
+/** Part des clients qui demandent le parfum à la mode. */
+export const PART_TENDANCE = 0.6

@@ -1,13 +1,18 @@
 // Ce qui rend chaque journée différente : événement annoncé la veille et objectif du jour.
 import { EVENEMENTS, METEO, PARFUMS, REGLES } from './donnees'
 import { tirer } from './rng'
+import { connus } from './stock'
 import type { Etat, IdEvenement, Journee, Objectif, Parfum, TypeObjectif } from './types'
 
 const TYPES: TypeObjectif[] = ['servir', 'recette', 'parfum', 'perdus']
 
+/** L'événement de DEMAIN : le rendez-vous du calendrier, sinon peut-être une surprise. */
 export function tirerEvenement(e: Etat): IdEvenement | null {
+  const fete = EVENEMENTS.find(v => v.jour === e.jour + 1)
+  if (fete) return fete.id
   if (tirer(e) >= REGLES.chanceEvenement) return null
-  const choix = EVENEMENTS.filter(v => v.chapitres.includes(e.chapitre) && v.id !== e.evenement)
+  const choix = EVENEMENTS.filter(v => !v.jour && v.chapitres.includes(e.chapitre) && v.id !== e.evenement
+    && (!v.parfum || connus(e).includes(v.parfum) && !e.parfumsCoupes.includes(v.parfum)))
   return choix[Math.floor(tirer(e) * choix.length)].id
 }
 
@@ -65,7 +70,7 @@ export function bilan(e: Etat): void {
 export function completer(e: Etat): void {
   const defaut: Partial<Etat> = {
     tournee: { lieu: 'plage', journee: null },
-    ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
+    ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null, parfumsCoupes: [],
     objectif: null, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
   }
   for (const [cle, valeur] of Object.entries(defaut)) if (!(cle in e)) Object.assign(e, { [cle]: valeur })

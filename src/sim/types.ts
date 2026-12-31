@@ -8,6 +8,8 @@ export type IdAmelioration =
   | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets' | 'pourboires' | 'fournisseur' | 'melangeur' | 'refroidisseur' | 'entretien'
 export type IdSalarie = 'leo' | 'kevin' | 'sam' | 'gerard' | 'maite' | 'ines'
 export type IdEvenement = 'vagues' | 'car' | 'fetelac' | 'brocante' | 'concurrent' | 'guepes' | 'journaliste' | 'promo'
+  | 'musique' | 'juillet' | 'aout' | 'influenceur' | 'troisboules' | 'courses'
+  | 'tiktok_fraise' | 'tiktok_chocolat' | 'tiktok_citron' | 'tiktok_caramel' | 'tiktok_pistache'
 
 export interface Client {
   boules: number
@@ -51,6 +53,7 @@ export interface Etat {
   reputation: number // 0 à 100
   etoiles: number
   competences: string[]
+  parfumsCoupes: Parfum[] // retirés de la carte par le joueur
   stock: Record<Parfum, number> // en boules
   prix: number // prix d'une boule
   lieu: Lieu
