@@ -56,3 +56,5 @@ on les range en les ramenant dans la boîte (remises gratuitement ensuite) ou on
 
 - Talents : Turbine généreuse (3 glaces par cycle), Bouche à oreille (+15 % de clients), Boules du chef (+0,30 €).
 - Atelier, au local : Fournisseur du village, Mélangeur rapide, Grand froid, Contrat d'entretien. Partout : Bocal à pourboires.
+
+Labo en briques à faire glisser : validé par Valentin le 31/12, mis en ligne.
