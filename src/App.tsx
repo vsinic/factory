@@ -55,7 +55,7 @@ export function App({ synchro }: { synchro: Synchro }) {
         {page !== 'labo' && <Regard />}
         <main ref={menu} className={`page menu ${etat.phase === 'hiver' && onglet === 'vente' || onglet === 'talents' ? 'large' : ''} ${page === 'labo' ? 'haut' : ''}`}>
           {Ecran ? <Ecran /> : <Labo aide={aide.ouvrir} />}
-          {page !== 'vente' && etat.phase === 'journee' && <button className="principal" onClick={() => setOnglet('vente')}>Retour à la vente</button>}
+          {page !== 'vente' && page !== 'labo' && etat.phase === 'journee' && <button className="principal" onClick={() => setOnglet('vente')}>Retour à la vente</button>}
           <footer>
             <button className="lien" onClick={() => setFenetre('carnet')}>Carnet</button>
             <button className="lien" onClick={basculer}>Image {qualite === 'haute' ? 'détaillée' : 'légère'}</button>

@@ -1,15 +1,15 @@
 // Lit le labo pour l'expliquer au joueur : débits, étage qui ralentit, briques manquantes.
 import { MACHINES, PAR_BOULE } from './donnees'
-import { duree } from './local'
+import { duree, quantite } from './local'
 import type { Etat, Local, Stade, TypeMachine } from './types'
 
 export const CHAINE: TypeMachine[] = ['lait', 'sucre', 'arome', 'pasteurisateur', 'cuve', 'turbine', 'froid', 'vitrine']
 
 /** Unités par minute d'une brique qui tourne sans s'arrêter. */
 export function debits(e: Etat, type: TypeMachine): { entrees: [Stade, number][]; sortie: number } {
-  const { entrees, quantite } = MACHINES[type]
+  const { entrees } = MACHINES[type]
   const d = duree(e, type)
-  return { entrees: (Object.entries(entrees) as [Stade, number][]).map(([s, n]) => [s, d ? n / d : 0]), sortie: d ? quantite / d : 0 }
+  return { entrees: (Object.entries(entrees) as [Stade, number][]).map(([s, n]) => [s, d ? n / d : 0]), sortie: d ? quantite(e, type) / d : 0 }
 }
 
 export interface Analyse {

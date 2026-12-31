@@ -43,9 +43,9 @@ export function affluence(e: Etat, minute: number): number {
   const v = EVENEMENTS.find(x => x.id === e.evenement)
   const actif = v && (!v.heures || (minute >= v.heures[0] && minute < v.heures[1]))
   return (1 + 0.1 * niveau(e, 'enseigne')) * (1 + 0.05 * parfumsEnPlus)
-    * (present(e, 'leo') ? 1.2 : 1) * (present(e, 'gerard') ? 0.95 : 1) * ((actif && v.lieux[e.lieu]) || 1)
+    * (present(e, 'leo') ? 1.2 : 1) * (talent(e, 'vente4') ? 1.15 : 1) * (present(e, 'gerard') ? 0.95 : 1) * ((actif && v.lieux[e.lieu]) || 1)
 }
 
 /** Ce que paie un client. */
 export const addition = (e: Etat, c: Client) =>
-  c.boules * (e.prix + (SUPPLEMENT_PARFUM[c.parfum] ?? 0) + (present(e, 'maite') ? 40 : 0)) + (c.extra ?? 0)
+  c.boules * (e.prix + (SUPPLEMENT_PARFUM[c.parfum] ?? 0) + (present(e, 'maite') ? 40 : 0) + 10 * niveau(e, 'pourboires') + (talent(e, 'carnet4') ? 30 : 0)) + (c.extra ?? 0)

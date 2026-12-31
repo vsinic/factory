@@ -43,6 +43,15 @@ describe('labo en briques', () => {
     expect(e.stock.fraise).toBeGreaterThan(20)
     expect(e.stock.vanille).toBe(0)
   })
+  it('les talents et l’atelier accélèrent vraiment le labo', () => {
+    const { e, l } = depart()
+    e.competences = ['labo2', 'labo4']
+    expect(analyser(e, l)).toMatchObject({ boulesParMinute: 0.5, goulot: 'cuve' })
+    e.ameliorations.refroidisseur = 1
+    ajouter(e, l, 'cuve')
+    expect(analyser(e, l)).toMatchObject({ boulesParMinute: 0.75, goulot: 'turbine' })
+    expect(cadence(e, l)).toBeCloseTo(0.75, 1)
+  })
   it('rien ne tourne sans argent', () => {
     const { e, l } = depart()
     e.argent = 0

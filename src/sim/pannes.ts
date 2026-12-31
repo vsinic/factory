@@ -7,7 +7,7 @@ import type { Etat, Local, Machine } from './types'
 export function tirerPannes(e: Etat, l: Local): void {
   for (const m of l.machines) {
     if (m.alerte) m.panne = LOCAL.dureePanne
-    m.alerte = (m.type === 'turbine' || m.type === 'froid') && tirer(e) < LOCAL.chanceAlerte
+    m.alerte = !e.ameliorations.entretien && (m.type === 'turbine' || m.type === 'froid') && tirer(e) < LOCAL.chanceAlerte
   }
 }
 

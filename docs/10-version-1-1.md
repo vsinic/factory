@@ -34,8 +34,8 @@ automatiquement si l'appareil est lent (`src/trois/finesse.ts`).
 ## Labo en briques (remplace la grille, les tapis et la fonte de docs/05)
 
 Le labo est une chaîne d'étages, de haut en bas : lait et sucre, pasteurisateur, cuve, arôme et turbine, froid,
-vitrine. Chaque étage nourrit le suivant tout seul. On ajoute des briques côte à côte (quatre au plus par famille),
-on les range (remises gratuitement ensuite) ou on les vend à moitié prix.
+vitrine. Chaque étage nourrit le suivant tout seul. On fait glisser des briques depuis la boîte jusqu'à leur étage (quatre au plus par famille),
+on les range en les ramenant dans la boîte (remises gratuitement ensuite) ou on les vend à moitié prix.
 
 | Brique | Recette | Temps (min de jeu) | Par minute |
 |---|---|---|---|
@@ -51,3 +51,8 @@ on les range (remises gratuitement ensuite) ou on les vend à moitié prix.
 - Entre deux étages attendent au plus deux cycles d'ingrédients par brique qui s'en sert.
 - La compétence « Tapis motorisés » (labo3) devient : arômes 25 % moins chers.
 - Un local à tapis est converti : machines gardées, tapis achetés remboursés.
+
+### Améliorations ajoutées
+
+- Talents : Turbine généreuse (3 glaces par cycle), Bouche à oreille (+15 % de clients), Boules du chef (+0,30 €).
+- Atelier, au local : Fournisseur du village, Mélangeur rapide, Grand froid, Contrat d'entretien. Partout : Bocal à pourboires.

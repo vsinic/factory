@@ -5,7 +5,7 @@ export type Meteo = 'canicule' | 'soleil' | 'nuageux' | 'orage'
 export type Phase = 'matin' | 'journee' | 'soir' | 'hiver'
 
 export type IdAmelioration =
-  | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets'
+  | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets' | 'pourboires' | 'fournisseur' | 'melangeur' | 'refroidisseur' | 'entretien'
 export type IdSalarie = 'leo' | 'kevin' | 'sam' | 'gerard' | 'maite' | 'ines'
 export type IdEvenement = 'vagues' | 'car' | 'fetelac' | 'brocante' | 'concurrent' | 'guepes' | 'journaliste' | 'promo'
 

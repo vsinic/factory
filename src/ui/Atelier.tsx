@@ -10,7 +10,7 @@ export function Atelier() {
   return (
     <>
       <h2>L’atelier</h2>
-      {([['stand', 'Ton point de vente'], ['carte', 'Ta carte']] as const).map(([groupe, titre]) => (
+      {([['labo', 'Ton labo'], ['stand', 'Ton point de vente'], ['carte', 'Ta carte']] as const).filter(([g]) => g !== 'labo' || etat.chapitre === 2).map(([groupe, titre]) => (
         <section key={groupe} className="liste">
           <h3>{titre}</h3>
           {AMELIORATIONS.filter(a => a.groupe === groupe).map(a => {

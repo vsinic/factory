@@ -113,6 +113,15 @@ section .ligne { margin-top: 6px; }
 .brique i { position: absolute; left: 0; bottom: 0; height: 4px; background: #2f7f6e; }
 .brique.vide { background: #fffaf0; border: 2px dashed var(--c); } .brique.vide::after { display: none; }
 .brique.souci { background: #c9423f; color: #fff; }
+.labo { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.chaine-vue { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; }
+.chaine-vue > * { flex: none; }
+.boite { flex: none; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: 12px; background: #4b382c; }
+.boite p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; border-radius: 12px; background: #4b382ce8; color: #fff; z-index: 1; pointer-events: none; }
+.boite .brique { min-height: 40px; padding: 3px 2px; font-size: 12px; }
+.brique { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.brique.vide { display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.brique.fantome { position: fixed; z-index: 20; width: 92px; transform: translate(-50%, -130%); pointer-events: none; box-shadow: 0 8px 18px #0006; }
 .b-lait { --c: #cfe6fa; } .b-sucre { --c: #ecd9b8; } .b-arome { --c: #f6c6d3; } .b-pasteurisateur { --c: #f4aaa4; }
 .b-cuve { --c: #f8cd73; } .b-turbine { --c: #ffb9a8; } .b-froid { --c: #a9d4f2; } .b-vitrine { --c: #9fdccd; }
 .fiche {
@@ -136,7 +145,8 @@ section .ligne { margin-top: 6px; }
   .entete h1 { font-size: 18px; line-height: 22px; }
   .regard { margin: 6px 10px 0; }
   .menu { max-height: 46%; border-radius: 16px 16px 0 0; padding: 12px 14px; margin-top: auto; }
-  .menu.haut { max-height: 60%; }
+  .menu.haut { max-height: 70%; height: 70%; overflow: hidden; }
+  .menu.haut > footer { display: none; }
   .onglets { border-radius: 0; box-shadow: none; border-top: 1px solid #ead9bd; padding: 5px 8px calc(5px + env(safe-area-inset-bottom)); }
   .menu:has(.arbre), .menu:has(.liste) { max-height: 62%; }
   .haut-droite { top: 8px; right: 8px; left: 8px; justify-content: flex-end; }

@@ -83,19 +83,22 @@ export const COMPETENCES: Competence[] = [
   { id: 'labo1', nom: 'Turbine nerveuse', cout: 2, requiert: null, effet: 'Turbine : 3 min par cycle au lieu de 4' },
   { id: 'labo2', nom: 'Cuve isolée', cout: 3, requiert: 'labo1', effet: 'Cuve : 2 min par cycle au lieu de 3' },
   { id: 'labo3', nom: 'Fournisseur du coin', cout: 4, requiert: 'labo2', effet: 'Arômes 25 % moins chers' },
+  { id: 'labo4', nom: 'Turbine généreuse', cout: 4, requiert: 'labo3', effet: 'Turbine : 3 glaces au lieu de 2' },
   { id: 'vente1', nom: 'Coup de cuillère', cout: 2, requiert: null, effet: 'Service : 2 min au lieu de 3' },
   { id: 'vente2', nom: 'Grand auvent', cout: 3, requiert: 'vente1', effet: 'File : 9 clients au lieu de 6' },
   { id: 'vente3', nom: 'Banc à l’ombre', cout: 4, requiert: 'vente2', effet: 'Patience : 25 min au lieu de 15' },
+  { id: 'vente4', nom: 'Bouche à oreille', cout: 4, requiert: 'vente3', effet: '15 % de clients en plus' },
   { id: 'carnet1', nom: 'Page des fraises', cout: 2, requiert: null, effet: 'Fraise maison' },
   { id: 'carnet2', nom: 'Page du cacao', cout: 3, requiert: 'carnet1', effet: 'Chocolat maison' },
   { id: 'carnet3', nom: 'La recette secrète', cout: 5, requiert: 'carnet2', effet: 'Les clients acceptent 0,50 € de plus' },
+  { id: 'carnet4', nom: 'Boules du chef', cout: 4, requiert: 'carnet3', effet: '+0,30 € par boule vendue' },
 ]
 
 /** Ce qu'une boule de ces parfums rapporte en plus du prix affiché. */
 export const SUPPLEMENT_PARFUM: Partial<Record<Parfum, number>> = { citron: 20, caramel: 40, pistache: 60 }
 
 /** Achetables avec de l'argent, à tout moment. Un prix par niveau. */
-export interface Amelioration { id: IdAmelioration; groupe: 'stand' | 'carte'; nom: string; effet: string; prix: number[] }
+export interface Amelioration { id: IdAmelioration; groupe: 'stand' | 'carte' | 'labo'; nom: string; effet: string; prix: number[] }
 export const AMELIORATIONS: Amelioration[] = [
   { id: 'comptoir', groupe: 'stand', nom: 'Comptoir plus long', effet: '2 clients de plus dans la file', prix: [6000, 20000] },
   { id: 'parasols', groupe: 'stand', nom: 'Parasols et bancs', effet: 'Les clients patientent 5 min de plus', prix: [7000, 18000] },
@@ -106,6 +109,11 @@ export const AMELIORATIONS: Amelioration[] = [
   { id: 'citron', groupe: 'carte', nom: 'Citron', effet: 'Nouveau parfum, +0,20 € la boule, 5 % de clients en plus', prix: [10000] },
   { id: 'caramel', groupe: 'carte', nom: 'Caramel au beurre salé', effet: 'Nouveau parfum, +0,40 € la boule, 5 % de clients en plus', prix: [25000] },
   { id: 'pistache', groupe: 'carte', nom: 'Pistache', effet: 'Nouveau parfum, +0,60 € la boule, 5 % de clients en plus', prix: [50000] },
+  { id: 'pourboires', groupe: 'stand', nom: 'Bocal à pourboires', effet: '+0,10 € par boule', prix: [15000, 40000] },
+  { id: 'fournisseur', groupe: 'labo', nom: 'Fournisseur du village', effet: 'Lait et sucre 25 % moins chers par niveau', prix: [15000, 40000] },
+  { id: 'melangeur', groupe: 'labo', nom: 'Mélangeur rapide', effet: 'Pasteurisateur : 1 min au lieu de 2', prix: [60000] },
+  { id: 'refroidisseur', groupe: 'labo', nom: 'Grand froid', effet: 'Froid : 1 min au lieu de 2', prix: [50000] },
+  { id: 'entretien', groupe: 'labo', nom: 'Contrat d’entretien', effet: 'Plus aucune machine en panne', prix: [35000] },
   { id: 'chantilly', groupe: 'carte', nom: 'Chantilly', effet: 'Un client sur trois en prend, +0,60 €', prix: [15000] },
   { id: 'coulis', groupe: 'carte', nom: 'Coulis de fruits', effet: 'Un client sur trois en prend, +0,50 €', prix: [22000] },
   { id: 'cornets', groupe: 'carte', nom: 'Cornets croustillants', effet: 'Un client sur trois en prend, +0,80 €', prix: [40000] },

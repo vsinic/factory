@@ -1,15 +1,17 @@
 import { useState } from 'react'
+import { useFiche } from '../etat/fiche'
 import { useMagasin, usePartie } from '../etat/magasin'
 import { NOM_MACHINE } from '../etat/noms'
 import { analyser } from '../sim/analyse'
 import { capacite } from '../sim/bonus'
-import { ajouter, peutAjouter, ranger } from '../sim/briques'
+import { ajouter, ranger } from '../sim/briques'
 import { stockTotal } from '../sim/camion'
-import { LOCAL, MACHINES, REGLES } from '../sim/donnees'
+import { REGLES } from '../sim/donnees'
 import { nombreDe } from '../sim/local'
 import type { TypeMachine } from '../sim/types'
+import { Boite } from './Boite'
 import { Brique, NOM_COURT } from './Brique'
-import { euros } from './format'
+import { useGlisser } from './glisser'
 import { nombre } from './recette'
 
 /** La chaîne, de haut en bas : chaque étage nourrit le suivant. */
@@ -35,31 +37,41 @@ export function Labo({ aide }: { aide: () => void }) {
     }
     setDernier(null)
   })
+  const { enMain, poignee } = useGlisser(
+    (prise, action) => {
+      if (action === 'poser') poser(prise.type)
+      else agir(p => ranger(p.local, prise.id!))
+    },
+    prise => {
+      if (prise.id !== undefined) useFiche.setState({ machine: prise.id })
+      else useMagasin.getState().annoncer('Fais glisser la brique vers la chaîne.')
+    },
+  )
   return (
-    <>
-      <div className="ligne"><h2>Le labo</h2><button className="lien" onClick={aide}>Comment ça marche ?</button></div>
-      {goulot
-        ? <p className="bilan"><b>{nombre(boulesParMinute)} boule/min</b>, soit {Math.round(boulesParMinute * REGLES.minutesParJour)} par jour. Ce qui ralentit : <b>{NOM_MACHINE[goulot].toLowerCase()}</b>.</p>
-        : <p className="alerte">Aucune glace ne sort. Il manque : {manque.map(t => NOM_MACHINE[t].toLowerCase()).join(', ')}.</p>}
-      {plein && <p className="alerte">Le stock est plein : vends, ou agrandis la glacière à l’atelier.</p>}
-      {dernier && local.machines.some(m => m.id === dernier.id) && <button className="lien" onClick={annuler}>↶ Annuler le dernier ajout</button>}
-      <div className="chaine">
-        {ETAGES.map(types => (
-          <div key={types[0]} className={`etage${goulot && types.includes(goulot) ? ' lente' : ''}`}>
-            {types.map(type => (
-              <div key={type} className="famille">
-                {local.machines.filter(m => m.type === type).map(m => <Brique key={m.id} etat={etat} m={m} />)}
-                {nombreDe(local, type) < LOCAL.maxParType && (
-                  <button className={`brique vide b-${type}`} disabled={!peutAjouter(etat, local, type)} onClick={() => poser(type)}>
-                    <b>+ {NOM_COURT[type]}</b>
-                    <small>{(local.reserve[type] ?? 0) > 0 ? `${local.reserve[type]} en réserve` : euros(MACHINES[type].prix)}</small>
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        ))}
+    <div className="labo">
+      <div className="chaine-vue">
+        <div className="ligne"><h2>Le labo</h2><button className="lien" onClick={aide}>Comment ça marche ?</button></div>
+        {goulot
+          ? <p className="bilan"><b>{nombre(boulesParMinute)} boule/min</b>, soit {Math.round(boulesParMinute * REGLES.minutesParJour)} par jour. Ce qui ralentit : <b>{NOM_MACHINE[goulot].toLowerCase()}</b>.</p>
+          : <p className="alerte">Aucune glace ne sort. Il manque : {manque.map(t => NOM_MACHINE[t].toLowerCase()).join(', ')}.</p>}
+        {plein && <p className="alerte">Le stock est plein : vends, ou agrandis la glacière à l’atelier.</p>}
+        {dernier && local.machines.some(m => m.id === dernier.id) && <button className="lien" onClick={annuler}>↶ Annuler le dernier ajout</button>}
+        <div className="chaine">
+          {ETAGES.map(types => (
+            <div key={types[0]} data-etage={types.join(' ')} className={`etage${goulot && types.includes(goulot) ? ' lente' : ''}`}>
+              {types.map(type => (
+                <div key={type} className="famille">
+                  {local.machines.filter(m => m.type === type).map(m => <Brique key={m.id} etat={etat} m={m} poignee={poignee({ type, id: m.id })} />)}
+                  {enMain && enMain.id === undefined && enMain.type === type && <span className={`brique vide b-${type}`}>Ici</span>}
+                  {!nombreDe(local, type) && !enMain && <span className={`brique vide b-${type}`}>{NOM_COURT[type]} manque</span>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
-    </>
+      <Boite etat={etat} local={local} poignee={poignee} ranger={enMain?.id !== undefined} />
+      {enMain && <div className={`brique fantome b-${enMain.type}`} style={{ left: enMain.x, top: enMain.y }}><b>{NOM_COURT[enMain.type]}</b></div>}
+    </div>
   )
 }
