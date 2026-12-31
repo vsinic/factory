@@ -2,7 +2,7 @@
 import { LOCAL, MACHINES } from './donnees'
 import { capacite } from './bonus'
 import { stockTotal } from './camion'
-import { tirer } from './rng'
+import { abordable, payer } from './reserve'
 import type { Dir, Etat, Local, Lot, Machine, Stade, Tapis, TypeMachine } from './types'
 
 export const PAS: Record<Dir, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }
@@ -14,17 +14,21 @@ export function machineEn(l: Local, x: number, y: number): Machine | undefined {
 }
 export const tapisEn = (l: Local, x: number, y: number) => l.tapis.find(t => t.x === x && t.y === y)
 
-export function libre(l: Local, x: number, y: number, larg: number, haut: number): boolean {
+/** `sauf` : la machine qu'on déplace ne se gêne pas elle-même. */
+export function libre(l: Local, x: number, y: number, larg: number, haut: number, sauf?: Machine): boolean {
   if (x < 0 || y < 0 || x + larg > LOCAL.largeur || y + haut > LOCAL.hauteur) return false
   for (let i = x; i < x + larg; i++)
-    for (let j = y; j < y + haut; j++) if (machineEn(l, i, j) || tapisEn(l, i, j)) return false
+    for (let j = y; j < y + haut; j++) {
+      const m = machineEn(l, i, j)
+      if ((m && m !== sauf) || tapisEn(l, i, j)) return false
+    }
   return true
 }
 
 export function poserMachine(e: Etat, l: Local, type: TypeMachine, x: number, y: number): boolean {
   const d = MACHINES[type]
-  if (e.argent < d.prix || !libre(l, x, y, d.l, d.h)) return false
-  e.argent -= d.prix
+  if (!abordable(e, l, type) || !libre(l, x, y, d.l, d.h)) return false
+  payer(e, l, type, d.prix)
   l.machines.push({ id: l.prochainId++, type, x, y, entrees: {}, aromes: [], reste: 0, enCours: null, sortie: [], recette: 'vanille', rendement: 0, alerte: false, panne: 0 })
   return true
 }
@@ -33,8 +37,8 @@ export function poserMachine(e: Etat, l: Local, type: TypeMachine, x: number, y:
 export function poserTapis(e: Etat, l: Local, x: number, y: number, dir: Dir): boolean {
   const deja = tapisEn(l, x, y)
   if (deja) { deja.dir = dir; return true }
-  if (e.argent < LOCAL.prixTapis || !libre(l, x, y, 1, 1)) return false
-  e.argent -= LOCAL.prixTapis
+  if (!abordable(e, l, 'tapis') || !libre(l, x, y, 1, 1)) return false
+  payer(e, l, 'tapis', LOCAL.prixTapis)
   l.tapis.push({ x, y, dir, lot: null })
   return true
 }
@@ -183,19 +187,4 @@ export function minuteLocal(e: Etat, l: Local): void {
     if (m.panne === 0) lancer(e, m)
     if (m.type !== 'vitrine') m.rendement += ((m.enCours ? 1 : 0) - m.rendement) / 30
   }
-}
-
-/** À appeler une fois par soir. */
-export function tirerPannes(e: Etat, l: Local): void {
-  for (const m of l.machines) {
-    if (m.alerte) m.panne = LOCAL.dureePanne
-    m.alerte = (m.type === 'turbine' || m.type === 'froid') && tirer(e) < LOCAL.chanceAlerte
-  }
-}
-
-export function entretenir(e: Etat, m: Machine): boolean {
-  if (!m.alerte || e.argent < LOCAL.prixEntretien) return false
-  e.argent -= LOCAL.prixEntretien
-  m.alerte = false
-  return true
 }

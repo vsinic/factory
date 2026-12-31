@@ -1,54 +1,62 @@
-import { fermerChantier, useChantier, type Outil } from '../etat/chantier'
+import { useState } from 'react'
+import { annuler, apercu, choisirOutil, confirmer, fermerChantier, surChoix, useChantier } from '../etat/chantier'
 import { usePartie } from '../etat/magasin'
 import { NOM_MACHINE } from '../etat/noms'
-import { LOCAL, MACHINES } from '../sim/donnees'
-import type { Dir, TypeMachine } from '../sim/types'
+import { machineEn, tapisEn } from '../sim/local'
+import { abordable, prix } from '../sim/reserve'
+import { Catalogue } from './Catalogue'
 import { euros } from './format'
-import { recette } from './recette'
-
-// à l'écran, la vue est tournée : l'est de la grille part vers le bas à droite
-const FLECHES: [Dir, string, string][] = [['O', '↖', 'haut gauche'], ['N', '↗', 'haut droite'], ['S', '↙', 'bas gauche'], ['E', '↘', 'bas droite']]
-const AIDE: Record<'tapis' | 'demolir', string> = {
-  tapis: 'Glisse d’une machine à l’autre pour les relier. Un simple appui pose un tapis dans la direction choisie.',
-  demolir: 'Touche un tapis ou une machine : la moitié du prix est remboursée.',
-}
-const AIDE_MACHINE: Record<TypeMachine, string> = {
-  lait: 'Livre du lait sur un tapis qui part de lui.',
-  sucre: 'Livre du sucre sur un tapis qui part de lui.',
-  arome: 'Livre des arômes. Touche-le ensuite pour choisir le parfum.',
-  pasteurisateur: 'Il lui faut du lait et du sucre.',
-  cuve: 'Il lui faut du mix.',
-  turbine: 'Il lui faut du mix mûr et un arôme.',
-  froid: 'Il lui faut de la glace molle.',
-  vitrine: 'Il lui faut de la glace dure.',
-}
 
 export function Amenager() {
-  const { etat } = usePartie()
-  const { outil, dir } = useChantier()
-  const bouton = (o: Outil, nom: string, prix?: number) => (
-    <button key={o} className="secondaire" aria-pressed={outil === o} disabled={prix !== undefined && etat.argent < prix} onClick={() => useChantier.setState({ outil: o, derniere: null })}>
-      {nom}{prix !== undefined && <small>{euros(prix)}</small>}
-    </button>
+  const { etat, local } = usePartie()
+  const { outil, choix, deplace, cible, avant } = useChantier()
+  const [liste, setListe] = useState(false)
+  const machine = choix ? machineEn(local, ...choix) : undefined
+  const tapis = choix ? tapisEn(local, ...choix) : undefined
+  const enMain = deplace !== null ? local.machines.find(m => m.id === deplace)?.type : outil !== 'tapis' ? outil : null
+  const action = (nom: string, faire: () => void, inactif = false, classe = 'secondaire') =>
+    <button className={classe} disabled={inactif} onClick={faire}>{nom}</button>
+
+  let corps
+  if (enMain) corps = (
+    <>
+      <p><b>{NOM_MACHINE[enMain]}</b> : touche le sol pour choisir sa place.{deplace === null && !abordable(etat, local, enMain) && ' Pas assez d’argent.'}</p>
+      <div className="choix">
+        {action('Poser ici', confirmer, !cible || !apercu()?.possible, 'principal')}
+        {action('Laisser tomber', () => choisirOutil(null))}
+      </div>
+    </>
+  )
+  else if (outil === 'tapis') corps = (
+    <>
+      <p>Glisse le doigt d’une machine à l’autre ({euros(prix('tapis'))} la case{(local.reserve?.tapis ?? 0) > 0 && `, ${local.reserve!.tapis} en réserve`}). Deux doigts pour bouger la vue.</p>
+      {action('J’ai fini les tapis', () => choisirOutil(null))}
+    </>
+  )
+  else if (liste) corps = <Catalogue choisir={t => { setListe(false); choisirOutil(t) }} fermer={() => setListe(false)} />
+  else if (machine || tapis) corps = (
+    <>
+      <p><b>{machine ? NOM_MACHINE[machine.type] : 'Tapis'}</b></p>
+      <div className="choix">
+        {machine ? action('Déplacer', () => surChoix('deplacer')) : action('Tourner', () => surChoix('tourner'))}
+        {action('Ranger', () => surChoix('ranger'))}
+        {action(`Vendre ${euros(prix(machine?.type ?? 'tapis') / 2)}`, () => surChoix('vendre'))}
+      </div>
+    </>
+  )
+  else corps = (
+    <>
+      <p className="note">Touche une machine ou un tapis pour le déplacer, le ranger ou le vendre. Glisse pour bouger la vue.</p>
+      <div className="choix">
+        {action('+ Ajouter', () => setListe(true))}
+        {action('Tracer des tapis', () => choisirOutil('tapis'))}
+      </div>
+    </>
   )
   return (
     <>
-      <h2>Aménager le labo</h2>
-      <div className="choix outils">
-        {bouton('tapis', 'Tapis', LOCAL.prixTapis)}
-        {(Object.keys(MACHINES) as TypeMachine[]).map(t => bouton(t, NOM_MACHINE[t], MACHINES[t].prix))}
-        {bouton('demolir', 'Démolir')}
-      </div>
-      {outil === 'tapis' && (
-        <div className="choix fleches">
-          {FLECHES.map(([d, signe, nom]) => (
-            <button key={d} className="secondaire" aria-pressed={dir === d} aria-label={`Vers le ${nom}`} onClick={() => useChantier.setState({ dir: d })}>{signe}</button>
-          ))}
-        </div>
-      )}
-      {outil && <p className="note">{outil === 'tapis' || outil === 'demolir' ? AIDE[outil] : AIDE_MACHINE[outil]}</p>}
-      {outil && outil !== 'tapis' && outil !== 'demolir' && <p className="note"><b>{recette(etat, outil)}</b></p>}
-      <p className="note">Deux doigts ou la molette pour zoomer.</p>
+      <div className="ligne"><h2>Aménager</h2><button className="lien" disabled={!avant.length} onClick={annuler}>↶ Annuler</button></div>
+      {corps}
       <button className="principal" onClick={fermerChantier}>Terminer</button>
     </>
   )

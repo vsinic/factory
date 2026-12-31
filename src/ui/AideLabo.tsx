@@ -11,7 +11,7 @@ export function AideLabo({ fermer }: { fermer: () => void }) {
           <li><b>Turbine</b> : mix mûr + arôme → glace molle.</li>
           <li><b>Cellule de froid</b> puis <b>vitrine</b> : les boules rejoignent ton stock.</li>
         </ol>
-        <p><b>Pour produire plus :</b> l’onglet Labo montre ce qui ralentit. Ajoute cette machine, puis glisse le doigt pour lui amener ses ingrédients et emporter son produit.</p>
+        <p><b>Pour produire plus :</b> l’onglet Labo montre ce qui ralentit. Dans « Aménager », ajoute cette machine, puis trace ses tapis en glissant le doigt.</p>
         <p><b>Astuce :</b> deux tapis peuvent se rejoindre. Deux tapis qui partent d’une machine se partagent sa sortie.</p>
         <button className="principal" onClick={fermer}>Compris</button>
       </div>

@@ -51,3 +51,9 @@ Plus rien ne fond sur les tapis. Chaque machine a une recette et un temps de cyc
   voisin qui part d'elle (pas tourné vers elle, et pas un tapis qui ne fait que la longer) ; s'il y en a plusieurs, ils se partagent la sortie.
 - Deux tapis peuvent se rejoindre. Un produit qu'aucune machine n'accepte bouche le tapis.
 - Un local de l'ancienne version est remplacé par la nouvelle ligne offerte, le surplus remboursé.
+
+### Aménager au doigt
+
+- Toucher ne crée jamais rien : ça choisit (déplacer, tourner, ranger, vendre à moitié prix).
+- Ajouter ou déplacer : toucher une place, puis « Poser ici ». Les tapis se tracent en glissant, dans un mode à part.
+- « Ranger » met en réserve ; on repose gratuitement. « Annuler » revient en arrière, un tracé entier à la fois.

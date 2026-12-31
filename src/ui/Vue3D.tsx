@@ -7,6 +7,7 @@ import { offrirGouter } from '../sim/gestion'
 import { vueCamion } from '../sim/tournee'
 import { ecouterGestes } from '../trois/gestes'
 import { Monde } from '../trois/monde'
+import type { Case } from '../trois/repere'
 import { useQualite } from './qualite'
 
 /** La partie de l'écran que les menus laissent libre. */
@@ -18,6 +19,17 @@ function zoneLibre(l: number, h: number) {
     return { x: 8, y: haut, l: l - 16, h: Math.max(120, menu.top - haut) }
   }
   return { x: menu.right + 16, y: 70, l: Math.max(200, l - menu.right - 32), h: h - 90 }
+}
+
+/** En train de choisir : la machine dessinée sous le doigt. En train de poser : la case du sol. */
+function caseVisee(monde: Monde, x: number, y: number): Case | null {
+  const { outil, deplace } = useChantier.getState()
+  if (!outil && deplace === null) {
+    const id = monde.machineA(x, y)
+    const m = useMagasin.getState().partie.local.machines.find(a => a.id === id)
+    if (m) return [m.x, m.y]
+  }
+  return monde.caseA(x, y)
 }
 
 export function Vue3D() {
@@ -48,31 +60,22 @@ export function Vue3D() {
       useQualite.subscribe(s => monde.qualite(s.qualite)),
       useChantier.subscribe((s, avant) => {
         if (s.ouvert !== avant.ouvert) actualiser()
-        if (s.outil !== avant.outil) monde.surligner(null)
+        if (s.ouvert) monde.surligner(apercu())
+        else if (avant.ouvert) monde.surligner(null)
       }),
       ecouterGestes(monde.toile, {
-        outilActif: () => useChantier.getState().outil !== null,
-        viser: (x, y) => { if (useChantier.getState().outil) monde.surligner(apercu(monde.caseA(x, y))) },
-        tracer: (x, y) => {
-          const c = monde.caseA(x, y)
-          tracer(c)
-          monde.surligner(apercu(c))
-        },
+        outilActif: () => useChantier.getState().outil === 'tapis',
+        viser: () => {},
+        tracer: (x, y) => tracer(monde.caseA(x, y)),
         toucher: (x, y) => {
-          if (useChantier.getState().outil) {
-            toucher(monde.caseA(x, y))
-            monde.surligner(apercu(monde.caseA(x, y)))
-            return
-          }
+          // on vise la machine dessinée sous le doigt, sinon la case du sol
+          if (useChantier.getState().ouvert) return toucher(caseVisee(monde, x, y))
           const client = monde.clientA(x, y)
           if (client === null) return useChantier.setState({ machine: monde.machineA(x, y) })
           const { agir, annoncer } = useMagasin.getState()
           if (agir(p => offrirGouter(surCamion(p.etat) ? vueCamion(p.etat) : p.etat, client))) annoncer('Une boule offerte : ce client reprend patience.')
         },
-        quitter: () => {
-          useChantier.setState({ derniere: null })
-          monde.surligner(null)
-        },
+        quitter: () => useChantier.setState({ derniere: null, traceEnCours: false }),
         glisser: (dx, dy) => { monde.cadrage.glisser(dx, dy); monde.redessiner() },
         zoomer: f => { monde.cadrage.zoomer(f); monde.redessiner() },
       }),

@@ -95,4 +95,6 @@ export interface Machine {
 
 export interface Tapis { x: number; y: number; dir: Dir; lot: Lot | null }
 
-export interface Local { version: 2; machines: Machine[]; tapis: Tapis[]; prochainId: number }
+/** Ce qui a été mis en réserve, à reposer gratuitement. */
+export type Reserve = Partial<Record<TypeMachine | 'tapis', number>>
+export interface Local { version: 2; machines: Machine[]; tapis: Tapis[]; prochainId: number; reserve?: Reserve }

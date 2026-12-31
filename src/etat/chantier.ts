@@ -1,32 +1,64 @@
-// Ce que le joueur est en train de poser dans le labo.
+// L'aménagement du labo au doigt : toucher choisit, rien n'est créé sans « Poser ici », et tout s'annule.
 import { create } from 'zustand'
+import { deplacer, peutAller, ranger, tourner } from '../sim/amenagement'
 import { MACHINES } from '../sim/donnees'
 import { demolir, libre, machineEn, poserMachine, poserTapis, tapisEn } from '../sim/local'
-import type { Dir, TypeMachine } from '../sim/types'
+import { abordable } from '../sim/reserve'
+import type { Partie } from '../sim/partie'
+import type { TypeMachine } from '../sim/types'
 import { chemin, direction, type Case } from '../trois/repere'
 import { useMagasin } from './magasin'
 
-export type Outil = 'tapis' | 'demolir' | TypeMachine
+/** null : on touche pour choisir. 'tapis' : on glisse pour tracer. Une machine : on cherche où la poser. */
+export type Outil = 'tapis' | TypeMachine
 interface Chantier {
   ouvert: boolean
   outil: Outil | null
-  dir: Dir
+  choix: Case | null // élément touché
+  deplace: number | null // machine en cours de déplacement
+  cible: Case | null // emplacement proposé, en attente de « Poser ici »
   machine: number | null // fiche ouverte
   derniere: Case | null // dernière case du tracé en cours
+  avant: { local: string; argent: number }[] // pour « Annuler »
+  traceEnCours: boolean // un glissé ne compte que pour une annulation
 }
-export const useChantier = create<Chantier>()(() => ({ ouvert: false, outil: null, dir: 'E', machine: null, derniere: null }))
+const REPOS = { outil: null, choix: null, deplace: null, cible: null, derniere: null, traceEnCours: false }
+export const useChantier = create<Chantier>()(() => ({ ouvert: false, machine: null, avant: [], ...REPOS }))
 
 const c = () => useChantier.getState()
 const m = () => useMagasin.getState()
 
 export function ouvrirChantier(): void {
   m().regler(0)
-  useChantier.setState({ ouvert: true, outil: 'tapis', machine: null, derniere: null })
+  useChantier.setState({ ...REPOS, ouvert: true, machine: null, avant: [] })
 }
 export function fermerChantier(): void {
   if (!c().ouvert) return
-  useChantier.setState({ ouvert: false, outil: null, derniere: null })
+  useChantier.setState({ ...REPOS, ouvert: false, avant: [] })
   m().regler(1)
+}
+export const choisirOutil = (outil: Outil | null) => useChantier.setState({ ...REPOS, outil })
+
+/** Fait une modification et la retient pour « Annuler ». */
+function modifier(f: (p: Partie) => boolean, retenir = true): boolean {
+  const { etat, local } = m().partie
+  const photo = { local: JSON.stringify(local), argent: etat.argent }
+  if (!m().agir(f)) return false
+  const paye = photo.argent - etat.argent
+  const [passe, dernier] = [c().avant.slice(0, -1), c().avant.at(-1)]
+  if (retenir || !dernier) useChantier.setState({ avant: [...c().avant.slice(-29), { local: photo.local, argent: paye }] })
+  else useChantier.setState({ avant: [...passe, { local: dernier.local, argent: dernier.argent + paye }] }) // suite du même tracé
+  return true
+}
+
+export function annuler(): void {
+  const dernier = c().avant.at(-1)
+  if (!dernier) return
+  m().agir(p => {
+    Object.assign(p.local, { reserve: {} }, JSON.parse(dernier.local))
+    p.etat.argent += dernier.argent
+  })
+  useChantier.setState({ ...REPOS, outil: c().outil, avant: c().avant.slice(0, -1) })
 }
 
 /** Coin haut-gauche d'une machine pour qu'elle soit posée autour de la case visée. */
@@ -35,60 +67,74 @@ export function coin(type: TypeMachine, [x, y]: Case): Case {
   return [x - Math.floor((l - 1) / 2), y - Math.floor((h - 1) / 2)]
 }
 
-export function apercu(vise: Case | null) {
-  const { outil } = c()
-  if (!vise || !outil) return null
+const deplacee = () => m().partie.local.machines.find(x => x.id === c().deplace)
+
+/** Le rectangle à surligner : l'emplacement proposé, sinon l'élément choisi. */
+export function apercu() {
+  const { outil, cible, choix, deplace } = c()
   const { etat, local } = m().partie
-  const [x, y] = vise
-  if (outil === 'demolir') return { x, y, l: 1, h: 1, possible: !!(machineEn(local, x, y) || tapisEn(local, x, y)) }
-  if (outil === 'tapis') return { x, y, l: 1, h: 1, possible: !!tapisEn(local, x, y) || libre(local, x, y, 1, 1) }
-  const [cx, cy] = coin(outil, vise)
-  const { l, h, prix } = MACHINES[outil]
-  return { x: cx, y: cy, l, h, possible: libre(local, cx, cy, l, h) && etat.argent >= prix }
+  const type = deplace !== null ? deplacee()?.type : outil !== 'tapis' ? outil : null
+  if (type && cible) {
+    const [x, y] = coin(type, cible)
+    const { l, h } = MACHINES[type]
+    const machine = deplacee()
+    const possible = machine ? peutAller(local, machine, x, y) : libre(local, x, y, l, h) && abordable(etat, local, type)
+    return { x, y, l, h, possible }
+  }
+  if (!choix) return null
+  const sous = machineEn(local, ...choix)
+  if (sous) return { x: sous.x, y: sous.y, l: MACHINES[sous.type].l, h: MACHINES[sous.type].h, possible: true }
+  return tapisEn(local, ...choix) ? { x: choix[0], y: choix[1], l: 1, h: 1, possible: true } : null
 }
 
-function poserUnTapis([x, y]: Case, dir: Dir): boolean {
-  const { etat, local } = m().partie
-  const possible = tapisEn(local, x, y) || libre(local, x, y, 1, 1)
-  const ok = m().agir(p => poserTapis(p.etat, p.local, x, y, dir))
-  if (!ok && possible && etat.argent < 1000) m().annoncer('Pas assez d’argent.')
-  return ok
+/** Appui court. Ne crée jamais rien. */
+export function toucher(vise: Case | null): void {
+  const { outil, deplace } = c()
+  useChantier.setState({ derniere: null, traceEnCours: false })
+  if (outil === 'tapis' || !vise) return
+  if (outil || deplace !== null) return useChantier.setState({ cible: vise })
+  const { local } = m().partie
+  useChantier.setState({ choix: machineEn(local, ...vise) || tapisEn(local, ...vise) ? vise : null })
+}
+
+/** « Poser ici » : valide l'emplacement proposé. */
+export function confirmer(): void {
+  const { outil, cible, deplace } = c()
+  const machine = deplacee()
+  if (!cible || !apercu()?.possible) return
+  if (machine) {
+    modifier(p => deplacer(p.local, deplace!, ...coin(machine.type, cible)))
+    useChantier.setState({ ...REPOS })
+  } else if (outil && outil !== 'tapis') {
+    modifier(p => poserMachine(p.etat, p.local, outil, ...coin(outil, cible)))
+    useChantier.setState({ ...REPOS })
+  }
+}
+
+export function surChoix(action: 'deplacer' | 'ranger' | 'vendre' | 'tourner'): void {
+  const { choix } = c()
+  if (!choix) return
+  if (action === 'deplacer') return useChantier.setState({ deplace: machineEn(m().partie.local, ...choix)?.id ?? null, choix: null })
+  modifier(p => action === 'ranger' ? ranger(p.local, ...choix) : action === 'tourner' ? tourner(p.local, ...choix) : demolir(p.etat, p.local, ...choix))
+  if (action !== 'tourner') useChantier.setState({ choix: null })
 }
 
 /** Glissé avec l'outil tapis : chaque tapis pointe vers la case suivante. */
 export function tracer(vise: Case | null): void {
   if (c().outil !== 'tapis' || !vise) return
   const { derniere } = c()
-  if (!derniere) {
-    useChantier.setState({ derniere: vise })
-    return
-  }
+  if (!derniere) return useChantier.setState({ derniere: vise })
   let avant = derniere
   for (const suivante of chemin(derniere, vise)) {
     const dir = direction(avant, suivante)
     const { local } = m().partie
-    if (!machineEn(local, ...avant)) poserUnTapis(avant, dir)
-    if (!machineEn(local, ...suivante) && !tapisEn(local, ...suivante)) poserUnTapis(suivante, dir)
-    useChantier.setState({ dir })
+    const poser = ([x, y]: Case) => {
+      if (modifier(p => poserTapis(p.etat, p.local, x, y, dir), !c().traceEnCours)) useChantier.setState({ traceEnCours: true })
+      else if (!tapisEn(local, x, y) && libre(local, x, y, 1, 1)) m().annoncer('Pas assez d’argent.')
+    }
+    if (!machineEn(local, ...avant)) poser(avant)
+    if (!machineEn(local, ...suivante) && !tapisEn(local, ...suivante)) poser(suivante)
     avant = suivante
   }
   useChantier.setState({ derniere: avant })
-}
-
-/** Appui sur une case, ou fin d'un glissé. */
-export function toucher(vise: Case | null): void {
-  const { outil, derniere, dir } = c()
-  useChantier.setState({ derniere: null })
-  if (!outil || !vise) return
-  if (outil === 'tapis') {
-    if (!derniere) poserUnTapis(vise, dir)
-    return
-  }
-  if (outil === 'demolir') {
-    m().agir(p => demolir(p.etat, p.local, ...vise))
-    return
-  }
-  const place = apercu(vise)
-  if (m().agir(p => poserMachine(p.etat, p.local, outil, ...coin(outil, vise)))) return
-  if (place && !place.possible && m().partie.etat.argent < MACHINES[outil].prix) m().annoncer('Pas assez d’argent.')
 }

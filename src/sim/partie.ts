@@ -2,7 +2,8 @@
 import { acheterBac, eteSuivant, jourSuivant, minuteVente, nouvellePartie, peutProduire } from './camion'
 import { present } from './bonus'
 import { COMPETENCES, REGLES } from './donnees'
-import { installerLigneDeDepart, minuteLocal, nouveauLocal, tirerPannes } from './local'
+import { installerLigneDeDepart, minuteLocal, nouveauLocal } from './local'
+import { tirerPannes } from './pannes'
 import { minuteTournee } from './tournee'
 import type { Etat, Local } from './types'
 
