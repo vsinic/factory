@@ -31,6 +31,7 @@ export function FicheMachine() {
     <div className="page fiche" role="dialog" aria-label={NOM_MACHINE[m.type]}>
       <h2>{NOM_MACHINE[m.type]}</h2>
       <p><b>{recette(etat, m.type)}</b></p>
+      {m.type === 'arome' && <p className="note">Coût : {euros(LOCAL.prixArome[m.recette])} par arôme de {m.recette}.</p>}
       {c.entre && <p className="note">Entre : {c.entre}</p>}
       {c.sort && <p className="note">Sort : {c.sort}. Rendement : {Math.round(m.rendement * 100)} %</p>}
       <p>{etatMachine(m, departs(local, m).length > 0)}</p>
@@ -42,7 +43,7 @@ export function FicheMachine() {
           <div className="choix parfums">
             {connus(etat).map(p => (
               <button key={p} className="secondaire" aria-pressed={m.recette === p} disabled={!peutProduire(etat, p)} onClick={() => surMachine((_, x) => { x.recette = p })}>
-                {majuscule(p)}<small>{peutProduire(etat, p) ? `${euros(LOCAL.prixArome[p])} l’arôme` : 'page tachée'}</small>
+                {majuscule(p)}<small>{peutProduire(etat, p) ? `${etat.stock[p]} en stock` : 'page tachée'}</small>
               </button>
             ))}
           </div>
