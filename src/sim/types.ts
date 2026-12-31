@@ -73,7 +73,7 @@ export interface Etat {
   repere: { servis: number; recette: number; boules: number } // dernière journée, ramenée au beau temps
 }
 
-export type TypeMachine = 'lait' | 'sucre' | 'arome' | 'pasteurisateur' | 'cuve' | 'turbine' | 'froid' | 'vitrine'
+export type TypeMachine = 'lait' | 'sucre' | 'arome' | 'pasteurisateur' | 'cuve' | 'turbine' | 'froid' | 'vitrine' | 'regulateur'
 /** Ce qui passe d'une brique à la suivante. */
 export type Stade = 'lait' | 'sucre' | 'arome' | 'mix' | 'mur' | 'glace' | 'bac'
 
@@ -100,5 +100,6 @@ export interface Local {
   machines: Machine[]
   prochainId: number
   reserve: Reserve
+  limites?: Partial<Record<Parfum, number>> // maximum de boules par parfum, lu par le régulateur
   tampons: Partial<Record<Stade, Parfum[]>> // produits en attente entre deux étages (leur parfum)
 }

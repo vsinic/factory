@@ -9,6 +9,7 @@ export const NOM_MACHINE: Record<TypeMachine, string> = {
   turbine: 'Turbine',
   froid: 'Cellule de froid',
   vitrine: 'Vitrine',
+  regulateur: 'Régulateur',
 }
 export const NOM_PRODUIT: Record<Stade, string> = {
   lait: 'lait', sucre: 'sucre', arome: 'arôme', mix: 'mix', mur: 'mix mûr', glace: 'glace molle', bac: 'glace dure',

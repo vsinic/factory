@@ -11,6 +11,7 @@ export function AideLabo({ fermer }: { fermer: () => void }) {
           <li><b>Arôme et turbine</b> : mix mûr + arôme → glace molle. Touche l’arôme pour choisir le parfum.</li>
           <li><b>Froid</b> puis <b>vitrine</b> : les boules rejoignent ton stock.</li>
         </ol>
+        <p><b>Régulateur</b> (en option) : il arrête un arôme quand tu as assez de ce parfum.</p>
         <p><b>Pour produire plus :</b> l’étage en jaune ralentit tout. Fais glisser une brique depuis la boîte du bas jusqu’à sa place. Pour en ranger une, ramène-la dans la boîte.</p>
         <button className="principal" onClick={fermer}>Compris</button>
       </div>

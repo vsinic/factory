@@ -6,7 +6,7 @@ import type { Etat, Local, TypeMachine } from './types'
 /** Colonne et rangée de départ de chaque famille dans la salle 3D (12 × 10). */
 const PLACES: Record<TypeMachine, [number, number]> = {
   lait: [0, 0], sucre: [0, 5], pasteurisateur: [2, 0], cuve: [5, 0],
-  turbine: [8, 0], arome: [8, 5], froid: [10, 0], vitrine: [0, 9],
+  turbine: [8, 0], arome: [8, 5], froid: [10, 0], vitrine: [0, 9], regulateur: [10, 5],
 }
 
 /** Range la salle : les briques d'une même famille se suivent. */
@@ -22,7 +22,9 @@ export function disposer(l: Local): void {
 }
 
 export const abordable = (e: Etat, l: Local, type: TypeMachine) => (l.reserve[type] ?? 0) > 0 || e.argent >= MACHINES[type].prix
-export const peutAjouter = (e: Etat, l: Local, type: TypeMachine) => nombreDe(l, type) < LOCAL.maxParType && abordable(e, l, type)
+/** Un seul régulateur suffit. */
+export const maximum = (type: TypeMachine) => (type === 'regulateur' ? 1 : LOCAL.maxParType)
+export const peutAjouter = (e: Etat, l: Local, type: TypeMachine) => nombreDe(l, type) < maximum(type) && abordable(e, l, type)
 
 /** La réserve sert d'abord. */
 export function ajouter(e: Etat, l: Local, type: TypeMachine): boolean {
@@ -58,5 +60,5 @@ export function vendre(e: Etat, l: Local, id: number): boolean {
 /** La ligne offerte avec le local : une brique de chaque. */
 export function installerLigneDeDepart(l: Local): void {
   const argent = { argent: Number.MAX_SAFE_INTEGER } as Etat
-  for (const type of Object.keys(PLACES) as TypeMachine[]) ajouter(argent, l, type)
+  for (const type of Object.keys(PLACES) as TypeMachine[]) if (type !== 'regulateur') ajouter(argent, l, type)
 }

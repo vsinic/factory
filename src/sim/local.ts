@@ -2,6 +2,7 @@
 // passe tout seul à l'étage suivant.
 import { LOCAL, MACHINES } from './donnees'
 import { capacite } from './bonus'
+import { bride } from './regulateur'
 import { stockTotal } from './camion'
 import type { Etat, Local, Machine, Parfum, Stade, TypeMachine } from './types'
 
@@ -53,6 +54,7 @@ function servirVitrine(e: Etat, l: Local) {
 function lancer(e: Etat, l: Local, m: Machine): void {
   const { entrees, produit } = MACHINES[m.type]
   if (!produit || m.enCours || m.sortie.length >= quantite(e, m.type)) return
+  if (m.type === 'arome' && bride(e, l, m.recette)) return
   const besoins = Object.entries(entrees) as [Stade, number][]
   const cout = coutArrivage(e, m)
   if (besoins.some(([s, n]) => (l.tampons[s]?.length ?? 0) < n) || e.argent < cout) return
@@ -81,6 +83,6 @@ export function minuteLocal(e: Etat, l: Local): void {
   servirVitrine(e, l)
   for (const m of l.machines) {
     if (m.panne === 0) lancer(e, l, m)
-    if (m.type !== 'vitrine') m.rendement += ((m.enCours ? 1 : 0) - m.rendement) / 30
+    if (MACHINES[m.type].produit) m.rendement += ((m.enCours ? 1 : 0) - m.rendement) / 30
   }
 }

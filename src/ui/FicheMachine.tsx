@@ -10,6 +10,8 @@ import { peutProduire, type Partie } from '../sim/partie'
 import type { Machine, Stade } from '../sim/types'
 import { euros, majuscule } from './format'
 import { cadences, recette } from './recette'
+import { Regulateur } from './Regulateur'
+import { bride } from '../sim/regulateur'
 
 function etatMachine(m: Machine): string {
   if (m.sortie.length && !m.enCours) return 'En pause, tout va bien : l’étage suivant a assez d’avance.'
@@ -33,11 +35,12 @@ export function FicheMachine() {
   return (
     <div className="page fiche" role="dialog" aria-label={NOM_MACHINE[m.type]}>
       <h2>{NOM_MACHINE[m.type]}</h2>
-      <p><b>{recette(etat, m.type)}</b></p>
+      <p><b>{m.type === 'regulateur' ? 'Un maximum par parfum' : recette(etat, m.type)}</b></p>
+      {m.type === 'regulateur' && <Regulateur />}
       {m.type === 'arome' && <p className="note">Coût : {euros(LOCAL.prixArome[m.recette])} par arôme de {m.recette}.</p>}
       {c.entre && <p className="note">Entre : {c.entre}</p>}
       {c.sort && <p className="note">Sort : {c.sort}. Rendement : {Math.round(m.rendement * 100)} %</p>}
-      <p>{etatMachine(m)}</p>
+      {m.type !== 'regulateur' && <p>{m.type === 'arome' && !m.enCours && bride(etat, local, m.recette) ? `Arrêté par le régulateur : assez de ${m.recette}.` : etatMachine(m)}</p>}
       {attente && <p className="note">En attente à cet étage : {attente}</p>}
       {m.enCours && <progress max={duree(etat, m.type)} value={duree(etat, m.type) - m.reste} />}
       {m.type === 'arome' && (

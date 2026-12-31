@@ -67,3 +67,8 @@ Labo en briques à faire glisser : validé par Valentin le 31/12, mis en ligne.
 - On peut retirer un parfum de la carte : plus d'achat ni de demande, un peu moins de monde pour les parfums en option.
 - Prix du bac par parfum : vanille 15 €, chocolat 18 €, citron 19 €, fraise 21 €, caramel 23 €, pistache 29 €.
 - Nouveaux décors de la camionnette : plage (dunes, poste de secours), lac marin (île, passerelle), mail André Rigale.
+
+### Régulateur
+
+Brique en option (400 €, une seule). Un maximum de boules par parfum, de 0 à 400 par pas de 20 : l'arrivage d'arômes
+du parfum s'arrête quand le stock et ce qui est en route l'atteignent.

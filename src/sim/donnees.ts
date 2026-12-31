@@ -63,6 +63,7 @@ export const MACHINES: Record<TypeMachine, ModeleMachine> = {
   turbine: { l: 2, h: 1, duree: 4, prix: 200000, entrees: { mur: 2, arome: 1 }, produit: 'glace', quantite: 2 },
   froid: { l: 2, h: 1, duree: 2, prix: 150000, entrees: { glace: 1 }, produit: 'bac', quantite: 1 },
   vitrine: { l: 3, h: 1, duree: 0, prix: 80000, entrees: { bac: 1 }, produit: null, quantite: 0 },
+  regulateur: { l: 1, h: 1, duree: 0, prix: 40000, entrees: {}, produit: null, quantite: 0 },
 }
 
 /** Combien d'unités de chaque produit il faut pour une boule. */

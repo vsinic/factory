@@ -52,9 +52,15 @@ const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
     boite(g, 2.8, 0.04, 0.7, '#d8f4ff', 0, 1.38, 0, 0.015, { transparent: true, opacity: 0.28 })
     for (const x of [-0.85, 0, 0.85]) boite(g, 0.62, 0.22, 0.55, '#eef2f6', x, 0.98, 0, 0.05)
   },
+  regulateur(g) {
+    boite(g, 0.75, 1, 0.5, '#4c4a58', 0, 0.56, 0, 0.1)
+    cylindre(g, 0.26, 0.26, 0.08, '#fff8ec', 0, 0.75, 0.27).rotation.x = Math.PI / 2
+    boite(g, 0.04, 0.22, 0.03, '#c8443f', 0.05, 0.8, 0.32, 0.01).rotation.z = -0.6
+    ;['#58d06f', '#ffa62b'].forEach((c, i) => boule(g, 0.06, c, -0.15 + i * 0.3, 0.3, 0.27))
+  },
 }
 
-const HAUTEUR: Record<TypeMachine, number> = { lait: 1.35, sucre: 1.2, arome: 1.05, pasteurisateur: 2.25, cuve: 1.6, turbine: 1.8, froid: 2, vitrine: 0 }
+const HAUTEUR: Record<TypeMachine, number> = { lait: 1.35, sucre: 1.2, arome: 1.05, pasteurisateur: 2.25, cuve: 1.6, turbine: 1.8, froid: 2, vitrine: 0, regulateur: 1.25 }
 const voyant = (c: string) => mat(c, { emissive: c, emissiveIntensity: 0.9 })
 
 class Modele {
@@ -76,7 +82,7 @@ class Modele {
     MODELES[m.type](brut)
     this.corps = fusionner(brut)
     this.matieres = this.corps.children.map(c => (c as THREE.Mesh).material as THREE.Material)
-    this.lampe = m.type === 'vitrine' ? null : boule(this.groupe, 0.1, '#ffffff', 0, HAUTEUR[m.type], 0)
+    this.lampe = !MACHINES[m.type].produit ? null : boule(this.groupe, 0.1, '#ffffff', 0, HAUTEUR[m.type], 0)
     if (m.type === 'vitrine') PARFUMS.forEach((p, i) => {
       const g = boule(this.groupe, 0.27, COULEUR_PARFUM[p], -0.85 + (i % 3) * 0.85, 1.08, i < 3 ? 0.16 : -0.22)
       g.scale.set(0.8, 0.5, 0.65)

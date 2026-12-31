@@ -15,7 +15,7 @@ import { useGlisser } from './glisser'
 import { nombre } from './recette'
 
 /** La chaîne, de haut en bas : chaque étage nourrit le suivant. */
-const ETAGES: TypeMachine[][] = [['lait', 'sucre'], ['pasteurisateur'], ['cuve'], ['arome', 'turbine'], ['froid'], ['vitrine']]
+const ETAGES: TypeMachine[][] = [['lait', 'sucre'], ['pasteurisateur'], ['cuve'], ['arome', 'turbine'], ['froid'], ['vitrine', 'regulateur']]
 
 export function Labo({ aide }: { aide: () => void }) {
   const { etat, local } = usePartie()
@@ -63,7 +63,7 @@ export function Labo({ aide }: { aide: () => void }) {
                 <div key={type} className="famille">
                   {local.machines.filter(m => m.type === type).map(m => <Brique key={m.id} etat={etat} m={m} poignee={poignee({ type, id: m.id })} />)}
                   {enMain && enMain.id === undefined && enMain.type === type && <span className={`brique vide b-${type}`}>Ici</span>}
-                  {!nombreDe(local, type) && !enMain && <span className={`brique vide b-${type}`}>{NOM_COURT[type]} manque</span>}
+                  {type !== 'regulateur' && !nombreDe(local, type) && !enMain && <span className={`brique vide b-${type}`}>{NOM_COURT[type]} manque</span>}
                 </div>
               ))}
             </div>
