@@ -8,7 +8,7 @@ export interface Actions {
   glisser: (dx: number, dy: number) => void
   zoomer: (facteur: number) => void
 }
-const SEUIL = 8 // pixels
+const SEUIL = 12 // pixels : un doigt bouge un peu en touchant
 
 export function ecouterGestes(cible: HTMLElement, a: Actions): () => void {
   const doigts = new Map<number, { x: number; y: number }>()

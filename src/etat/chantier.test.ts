@@ -51,6 +51,14 @@ it('déplacer, ranger puis reposer ne coûte rien', () => {
   expect(local().reserve).toEqual({ cuve: 0 })
   expect(partie().etat.argent).toBe(argent)
 })
+it('déplacer d’une case se recale pour rentrer, sans perdre la machine', () => {
+  poser('cuve', 3, 3)
+  toucher([3, 3]); surChoix('deplacer'); toucher([2, 2]); confirmer()
+  expect(local().machines.map(m => [m.x, m.y])).toEqual([[2, 2]])
+  choisirOutil('tapis'); glisser([5, 0], [5, 6])
+  choisirOutil(null); toucher([2, 2]); surChoix('deplacer'); toucher([4, 2]); confirmer()
+  expect(local().machines[0].x).toBe(3) // à gauche du tapis, faute de place où on a touché
+})
 it('annuler revient en arrière, un tracé entier d’un coup', () => {
   choisirOutil('tapis')
   glisser([1, 1], [4, 1])

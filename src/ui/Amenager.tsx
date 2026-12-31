@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { annuler, apercu, choisirOutil, confirmer, fermerChantier, surChoix, useChantier } from '../etat/chantier'
+import { annuler, apercu, choisirOutil, confirmer, estSorte, fermerChantier, surChoix, useChantier } from '../etat/chantier'
 import { usePartie } from '../etat/magasin'
-import { NOM_MACHINE } from '../etat/noms'
+import { NOM_MACHINE, NOM_SORTE } from '../etat/noms'
 import { machineEn, tapisEn } from '../sim/local'
 import { abordable, prix } from '../sim/reserve'
 import { Catalogue } from './Catalogue'
@@ -20,7 +20,9 @@ export function Amenager() {
   let corps
   if (enMain) corps = (
     <>
-      <p><b>{NOM_MACHINE[enMain]}</b> : touche le sol pour choisir sa place.{deplace === null && !abordable(etat, local, enMain) && ' Pas assez d’argent.'}</p>
+      <p><b>{estSorte(enMain) ? NOM_SORTE[enMain] : NOM_MACHINE[enMain]}</b> : {estSorte(enMain) ? 'touche le sol ou un tapis.' : 'touche le sol pour choisir sa place.'}</p>
+      {estSorte(enMain) && <p className="note">{enMain === 'repartiteur' ? 'Partage ce qui arrive entre les tapis qui en partent, à tour de rôle.' : 'Réunit plusieurs tapis en un seul, chacun son tour.'}</p>}
+      {cible && !apercu()?.possible && <p className="alerte">{deplace === null && !abordable(etat, local, enMain) ? 'Pas assez d’argent.' : 'Pas la place ici : un tapis ou une machine gêne. Choisis un endroit libre, ou range le tapis.'}</p>}
       <div className="choix">
         {action('Poser ici', confirmer, !cible || !apercu()?.possible, 'principal')}
         {action('Laisser tomber', () => choisirOutil(null))}
@@ -36,11 +38,11 @@ export function Amenager() {
   else if (liste) corps = <Catalogue choisir={t => { setListe(false); choisirOutil(t) }} fermer={() => setListe(false)} />
   else if (machine || tapis) corps = (
     <>
-      <p><b>{machine ? NOM_MACHINE[machine.type] : 'Tapis'}</b></p>
+      <p><b>{machine ? NOM_MACHINE[machine.type] : tapis?.sorte ? NOM_SORTE[tapis.sorte] : 'Tapis'}</b></p>
       <div className="choix">
-        {machine ? action('Déplacer', () => surChoix('deplacer')) : action('Tourner', () => surChoix('tourner'))}
+        {machine ? action('Déplacer', () => surChoix('deplacer')) : tapis?.sorte !== 'repartiteur' && action('Tourner', () => surChoix('tourner'))}
         {action('Ranger', () => surChoix('ranger'))}
-        {action(`Vendre ${euros(prix(machine?.type ?? 'tapis') / 2)}`, () => surChoix('vendre'))}
+        {action(`Vendre ${euros(prix(machine?.type ?? tapis?.sorte ?? 'tapis') / 2)}`, () => surChoix('vendre'))}
       </div>
     </>
   )

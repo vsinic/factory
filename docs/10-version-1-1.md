@@ -52,6 +52,11 @@ Plus rien ne fond sur les tapis. Chaque machine a une recette et un temps de cyc
 - Deux tapis peuvent se rejoindre. Un produit qu'aucune machine n'accepte bouche le tapis.
 - Un local de l'ancienne version est remplacé par la nouvelle ligne offerte, le surplus remboursé.
 
+### Répartiteur et fusion (30 € chacun)
+
+- Le répartiteur sert à tour de rôle les tapis qui partent de lui ; la fusion laisse passer chaque entrée à son tour.
+- On les pose sur le sol ou sur un tapis existant.
+
 ### Aménager au doigt
 
 - Toucher ne crée jamais rien : ça choisit (déplacer, tourner, ranger, vendre à moitié prix).

@@ -1,6 +1,7 @@
 // Un local d'avant la version 2 du labo (sans arrivages) : on remet la ligne offerte et on rembourse le reste.
 import { LOCAL, MACHINES } from './donnees'
-import { installerLigneDeDepart, nouveauLocal } from './local'
+import { nouveauLocal } from './local'
+import { installerLigneDeDepart } from './depart'
 import type { Partie } from './partie'
 
 const OFFERTES = ['pasteurisateur', 'cuve', 'turbine', 'froid', 'vitrine'] as const

@@ -1,7 +1,8 @@
 // Lit le labo pour l'expliquer au joueur : débits, étape qui ralentit, machines mal reliées. Ne change rien.
-import { LOCAL, MACHINES, PAR_BOULE } from './donnees'
-import { departs, duree, machineEn, PAS, tapisEn } from './local'
-import type { Etat, Local, Machine, Stade, TypeMachine } from './types'
+import { MACHINES, PAR_BOULE } from './donnees'
+import { duree, machineEn, PAS, tapisEn } from './local'
+import { departs, sorties } from './transport'
+import type { Etat, Local, Machine, Stade, Tapis, TypeMachine } from './types'
 
 export const CHAINE: TypeMachine[] = ['lait', 'sucre', 'arome', 'pasteurisateur', 'cuve', 'turbine', 'froid', 'vitrine']
 
@@ -10,19 +11,18 @@ export function destinations(l: Local, m: Machine): Machine[] {
   const produit = MACHINES[m.type].produit
   const trouvees = new Set<Machine>()
   if (!produit) return []
-  for (const depart of departs(l, m)) {
-    let { x, y } = depart
-    for (let pas = 0; pas < LOCAL.largeur * LOCAL.hauteur; pas++) {
-      const t = tapisEn(l, x, y)
-      if (!t) break
-      const [dx, dy] = PAS[t.dir]
-      const arrivee = machineEn(l, x + dx, y + dy)
-      if (arrivee) {
-        if (arrivee !== m && MACHINES[arrivee.type].entrees[produit]) trouvees.add(arrivee)
-        break
-      }
-      ;[x, y] = [x + dx, y + dy]
-    }
+  const vus = new Set<Tapis>()
+  const file = departs(l, m)
+  while (file.length) {
+    const t = file.pop()!
+    if (vus.has(t)) continue
+    vus.add(t)
+    if (t.sorte === 'repartiteur') { file.push(...sorties(l, t)); continue }
+    const [x, y] = [t.x + PAS[t.dir][0], t.y + PAS[t.dir][1]]
+    const arrivee = machineEn(l, x, y)
+    const suivant = tapisEn(l, x, y)
+    if (suivant) file.push(suivant)
+    else if (arrivee && arrivee !== m && MACHINES[arrivee.type].entrees[produit]) trouvees.add(arrivee)
   }
   return [...trouvees]
 }
@@ -54,6 +54,7 @@ export function analyser(e: Etat, l: Local): Analyse {
   const malReliees = l.machines.filter(m => !reliee(m))
   const bouches = l.tapis.some(t => {
     if (!t.lot) return false
+    if (t.sorte === 'repartiteur') return sorties(l, t).length === 0
     const [dx, dy] = PAS[t.dir]
     const m = machineEn(l, t.x + dx, t.y + dy)
     return m ? !MACHINES[m.type].entrees[t.lot.stade] : !tapisEn(l, t.x + dx, t.y + dy)

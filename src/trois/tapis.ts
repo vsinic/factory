@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { PAS, machineEn } from '../sim/local'
-import type { Dir, Local, Lot, Tapis } from '../sim/types'
+import type { Dir, Local, Lot, Sorte, Tapis } from '../sim/types'
 import { ACIER, mat } from './matieres'
 import { ajouter, boite, boule, cylindre, fusionner, groupe } from './formes'
 import { COULEUR_PARFUM } from './machines'
@@ -18,6 +18,16 @@ function modeleTapis(): THREE.Group {
   geo.rotateX(-Math.PI / 2)
   ajouter(g, geo, '#f5e9c9', 0, 0.456, 0)
   return fusionner(g)
+}
+
+/** Répartiteur (orange, un vers plusieurs) et fusion (bleue, plusieurs vers un) : un portique sur le tapis. */
+function modeleSorte(sorte: Sorte): THREE.Group {
+  const g = modeleTapis()
+  const couleur = sorte === 'repartiteur' ? '#ff9f43' : '#4aa3df'
+  for (const [x, z] of [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]]) boite(g, 0.2, 0.5, 0.2, couleur, x, 0.42, z, 0.06)
+  boule(g, sorte === 'repartiteur' ? 0.14 : 0.2, couleur, -0.38, 0.78, -0.38)
+  boule(g, sorte === 'repartiteur' ? 0.2 : 0.14, couleur, 0.38, 0.78, 0.38)
+  return g
 }
 
 const COULEUR_BIDON = { mix: '#fff1b8', mur: '#f5b83d' } as const
@@ -57,7 +67,7 @@ class ModeleLot {
 }
 
 interface Vue { tapis: Tapis; base: THREE.Object3D; lot: ModeleLot; occupe: boolean; depuis: [number, number] }
-const cle = (x: number, y: number) => `${x},${y}`
+const cle = (t: { x: number; y: number; sorte?: string }) => `${t.x},${t.y},${t.sorte ?? ''}`
 
 export class VueTapis {
   readonly groupe = groupe(null)
@@ -65,20 +75,20 @@ export class VueTapis {
   private readonly vues = new Map<string, Vue>()
 
   actualiser(local: Local): void {
-    const presents = new Set(local.tapis.map(t => cle(t.x, t.y)))
+    const presents = new Set(local.tapis.map(cle))
     for (const [k, v] of this.vues) if (!presents.has(k)) {
       v.base.removeFromParent()
       v.lot.groupe.removeFromParent()
       this.vues.delete(k)
     }
-    for (const t of local.tapis) if (!this.vues.has(cle(t.x, t.y))) this.creer(t)
+    for (const t of local.tapis) if (!this.vues.has(cle(t))) this.creer(t)
     // d'où arrive chaque nouveau lot : à calculer avant de mettre à jour « occupe »
     for (const t of local.tapis) {
-      const v = this.vues.get(cle(t.x, t.y))!
+      const v = this.vues.get(cle(t))!
       if (t.lot && (!v.occupe || t.lot.age === 0)) v.depuis = this.origine(t, local)
     }
     for (const t of local.tapis) {
-      const v = this.vues.get(cle(t.x, t.y))!
+      const v = this.vues.get(cle(t))!
       v.tapis = t
       v.occupe = t.lot !== null
       v.base.rotation.y = ROTATION[t.dir]
@@ -88,11 +98,11 @@ export class VueTapis {
 
   private creer(t: Tapis): void {
     const [x, z] = centre(t.x, t.y)
-    const base = this.modele.clone()
+    const base = t.sorte ? modeleSorte(t.sorte) : this.modele.clone()
     base.position.set(x, 0.06, z)
     const lot = new ModeleLot()
     this.groupe.add(base, lot.groupe)
-    this.vues.set(cle(t.x, t.y), { tapis: t, base, lot, occupe: false, depuis: [x, z] })
+    this.vues.set(cle(t), { tapis: t, base, lot, occupe: false, depuis: [x, z] })
   }
 
   private origine(t: Tapis, local: Local): [number, number] {

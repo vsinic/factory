@@ -73,6 +73,7 @@ export const LOCAL = {
   prixSucre: 6,
   prixArome: { vanille: 42, fraise: 62, chocolat: 22, citron: 26, caramel: 46, pistache: 86 } as Record<Parfum, number>,
   prixTapis: 1000,
+  prixSorte: 3000,
   chanceAlerte: 0.05,
   dureePanne: 180,
   prixEntretien: 3000,

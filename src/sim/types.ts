@@ -93,8 +93,11 @@ export interface Machine {
   panne: number // minutes de panne restantes
 }
 
-export interface Tapis { x: number; y: number; dir: Dir; lot: Lot | null }
+/** Répartiteur : une entrée, ses sorties servies à tour de rôle. Fusion : ses entrées passent à tour de rôle. */
+export type Sorte = 'repartiteur' | 'fusion'
+export interface Tapis { x: number; y: number; dir: Dir; lot: Lot | null; sorte?: Sorte; tour?: number }
 
 /** Ce qui a été mis en réserve, à reposer gratuitement. */
-export type Reserve = Partial<Record<TypeMachine | 'tapis', number>>
+export type Piece = TypeMachine | 'tapis' | Sorte
+export type Reserve = Partial<Record<Piece, number>>
 export interface Local { version: 2; machines: Machine[]; tapis: Tapis[]; prochainId: number; reserve?: Reserve }

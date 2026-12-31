@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { analyser } from './analyse'
 import { nouvellePartie } from './camion'
 import { ETAPES } from './etapes'
-import { installerLigneDeDepart, minuteLocal, nouveauLocal, poserTapis } from './local'
+import { minuteLocal, nouveauLocal, poserTapis, tapisEn } from './local'
+import { poserSorte } from './sortes'
+import { installerLigneDeDepart } from './depart'
 import { completerLocal } from './migration'
 import type { Etat, Local } from './types'
 
@@ -53,6 +55,29 @@ describe('labo', () => {
     jouer(e, l, 200)
     expect(e.stock.fraise).toBeGreaterThan(20)
     expect(e.stock.vanille).toBe(0)
+  })
+  it('un répartiteur alterne entre ses sorties, une fusion entre ses entrées', () => {
+    const e = nouvellePartie(1); const l = nouveauLocal(); e.argent = 10_000_000
+    poserSorte(e, l, 'repartiteur', 2, 2)
+    for (const [x, y, dir] of [[1, 2, 'E'], [2, 1, 'N'], [3, 2, 'E'], [2, 3, 'S']] as const) poserTapis(e, l, x, y, dir)
+    const sortis: number[] = []
+    for (let i = 0; i < 3; i++) {
+      tapisEn(l, 2, 2)!.lot = { stade: 'lait', parfum: 'vanille', age: 0 }
+      minuteLocal(e, l)
+      sortis.push(l.tapis.filter(t => !t.sorte && t.lot).length)
+    }
+    expect(sortis).toEqual([1, 2, 3])
+    poserSorte(e, l, 'fusion', 6, 6)
+    poserTapis(e, l, 5, 6, 'E'); poserTapis(e, l, 6, 5, 'S')
+    const passes: string[] = []
+    for (let i = 0; i < 4; i++) {
+      tapisEn(l, 5, 6)!.lot ??= { stade: 'lait', parfum: 'vanille', age: 0 }
+      tapisEn(l, 6, 5)!.lot ??= { stade: 'sucre', parfum: 'vanille', age: 0 }
+      minuteLocal(e, l)
+      passes.push(tapisEn(l, 6, 6)!.lot!.stade)
+      tapisEn(l, 6, 6)!.lot = null
+    }
+    expect(passes).toEqual(['lait', 'sucre', 'lait', 'sucre'])
   })
   it('un tapis qui ne mène nulle part est signalé bouché', () => {
     const { e, l } = depart()

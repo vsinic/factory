@@ -58,6 +58,8 @@ export class Monde {
     this.rendu.shadowMap.enabled = true
     this.rendu.shadowMap.type = THREE.PCFShadowMap
     this.curseur.visible = false
+    this.curseur.material.depthTest = false // visible même derrière une machine
+    this.curseur.renderOrder = 10
     this.scene.add(this.clients.groupe, this.curseur)
     this.dessus.add(this.clients.dessus)
     this.labo.add(this.machines.groupe, this.tapis.groupe)

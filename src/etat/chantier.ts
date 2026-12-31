@@ -1,16 +1,19 @@
 // L'aménagement du labo au doigt : toucher choisit, rien n'est créé sans « Poser ici », et tout s'annule.
 import { create } from 'zustand'
-import { deplacer, peutAller, ranger, tourner } from '../sim/amenagement'
+import { ajuster, deplacer, peutAller, ranger, tourner } from '../sim/amenagement'
 import { MACHINES } from '../sim/donnees'
 import { demolir, libre, machineEn, poserMachine, poserTapis, tapisEn } from '../sim/local'
+import { peutPoserSorte } from '../sim/sortes'
+import { poserSorte } from '../sim/sortes'
 import { abordable } from '../sim/reserve'
 import type { Partie } from '../sim/partie'
-import type { TypeMachine } from '../sim/types'
+import type { Sorte, TypeMachine } from '../sim/types'
 import { chemin, direction, type Case } from '../trois/repere'
 import { useMagasin } from './magasin'
 
 /** null : on touche pour choisir. 'tapis' : on glisse pour tracer. Une machine : on cherche où la poser. */
-export type Outil = 'tapis' | TypeMachine
+export type Outil = 'tapis' | Sorte | TypeMachine
+export const estSorte = (o: Outil | null): o is Sorte => o === 'repartiteur' || o === 'fusion'
 interface Chantier {
   ouvert: boolean
   outil: Outil | null
@@ -69,19 +72,30 @@ export function coin(type: TypeMachine, [x, y]: Case): Case {
 
 const deplacee = () => m().partie.local.machines.find(x => x.id === c().deplace)
 
+/** L'emplacement proposé pour ce qu'on a en main, et s'il convient. */
+function propose() {
+  const { outil, cible, deplace } = c()
+  const { etat, local } = m().partie
+  if (!cible) return null
+  if (estSorte(outil)) {
+    return { x: cible[0], y: cible[1], l: 1, h: 1, possible: peutPoserSorte(local, ...cible) && abordable(etat, local, outil) }
+  }
+  const machine = deplace !== null ? deplacee() : undefined
+  const type = machine?.type ?? (outil !== 'tapis' ? outil : null)
+  if (!type) return null
+  const { l, h } = MACHINES[type]
+  const rentre = (x: number, y: number) => machine ? peutAller(local, machine, x, y) : libre(local, x, y, l, h)
+  const trouve = ajuster(...coin(type, cible), l, h, rentre)
+  const [x, y] = trouve ?? coin(type, cible)
+  return { x, y, l, h, possible: !!trouve && (!!machine || abordable(etat, local, type)) }
+}
+
 /** Le rectangle à surligner : l'emplacement proposé, sinon l'élément choisi. */
 export function apercu() {
-  const { outil, cible, choix, deplace } = c()
-  const { etat, local } = m().partie
-  const type = deplace !== null ? deplacee()?.type : outil !== 'tapis' ? outil : null
-  if (type && cible) {
-    const [x, y] = coin(type, cible)
-    const { l, h } = MACHINES[type]
-    const machine = deplacee()
-    const possible = machine ? peutAller(local, machine, x, y) : libre(local, x, y, l, h) && abordable(etat, local, type)
-    return { x, y, l, h, possible }
-  }
-  if (!choix) return null
+  const { choix } = c()
+  const { local } = m().partie
+  const ici = propose()
+  if (ici || !choix) return ici
   const sous = machineEn(local, ...choix)
   if (sous) return { x: sous.x, y: sous.y, l: MACHINES[sous.type].l, h: MACHINES[sous.type].h, possible: true }
   return tapisEn(local, ...choix) ? { x: choix[0], y: choix[1], l: 1, h: 1, possible: true } : null
@@ -99,16 +113,14 @@ export function toucher(vise: Case | null): void {
 
 /** « Poser ici » : valide l'emplacement proposé. */
 export function confirmer(): void {
-  const { outil, cible, deplace } = c()
-  const machine = deplacee()
-  if (!cible || !apercu()?.possible) return
-  if (machine) {
-    modifier(p => deplacer(p.local, deplace!, ...coin(machine.type, cible)))
-    useChantier.setState({ ...REPOS })
-  } else if (outil && outil !== 'tapis') {
-    modifier(p => poserMachine(p.etat, p.local, outil, ...coin(outil, cible)))
-    useChantier.setState({ ...REPOS })
-  }
+  const { outil, deplace } = c()
+  const ici = propose()
+  if (!ici?.possible || outil === 'tapis') return
+  const { x, y } = ici
+  if (deplace !== null) modifier(p => deplacer(p.local, deplace, x, y))
+  else if (estSorte(outil)) modifier(p => poserSorte(p.etat, p.local, outil, x, y))
+  else if (outil) modifier(p => poserMachine(p.etat, p.local, outil, x, y))
+  useChantier.setState({ ...REPOS })
 }
 
 export function surChoix(action: 'deplacer' | 'ranger' | 'vendre' | 'tourner'): void {

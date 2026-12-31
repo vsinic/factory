@@ -2,8 +2,9 @@
 import { LOCAL, MACHINES } from './donnees'
 import { capacite } from './bonus'
 import { stockTotal } from './camion'
-import { abordable, payer } from './reserve'
-import type { Dir, Etat, Local, Lot, Machine, Stade, Tapis, TypeMachine } from './types'
+import { abordable, payer, prix } from './reserve'
+import { departs, entrees, sorties } from './transport'
+import type { Dir, Etat, Local, Lot, Machine, Sorte, Stade, Tapis, TypeMachine } from './types'
 
 export const PAS: Record<Dir, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], O: [-1, 0] }
 
@@ -46,33 +47,10 @@ export function poserTapis(e: Etat, l: Local, x: number, y: number, dir: Dir): b
 /** Démolir rembourse la moitié. Le lot présent est perdu. */
 export function demolir(e: Etat, l: Local, x: number, y: number): boolean {
   const t = tapisEn(l, x, y)
-  if (t) { l.tapis.splice(l.tapis.indexOf(t), 1); e.argent += LOCAL.prixTapis / 2; return true }
+  if (t) { l.tapis.splice(l.tapis.indexOf(t), 1); e.argent += prix(t.sorte ?? 'tapis') / 2; return true }
   const m = machineEn(l, x, y)
   if (m) { l.machines.splice(l.machines.indexOf(m), 1); e.argent += MACHINES[m.type].prix / 2; return true }
   return false
-}
-
-/** La ligne offerte avec le local : trois arrivages, puis pasteurisateur → cuve → turbine → froid → vitrine. */
-export function installerLigneDeDepart(e: Etat, l: Local): void {
-  const argent = e.argent
-  e.argent = 10_000_000
-  const tapis = (x: number, y: number, dir: Dir) => poserTapis(e, l, x, y, dir)
-  poserMachine(e, l, 'lait', 0, 1)
-  tapis(1, 1, 'E'); tapis(2, 1, 'E')
-  poserMachine(e, l, 'sucre', 0, 4)
-  tapis(1, 4, 'E'); tapis(2, 4, 'E'); tapis(3, 4, 'N'); tapis(3, 3, 'N')
-  poserMachine(e, l, 'pasteurisateur', 3, 1)
-  tapis(5, 1, 'E'); tapis(6, 1, 'E')
-  poserMachine(e, l, 'cuve', 7, 1)
-  tapis(7, 3, 'S'); tapis(7, 4, 'S')
-  poserMachine(e, l, 'turbine', 7, 5)
-  poserMachine(e, l, 'arome', 10, 5)
-  tapis(9, 5, 'O')
-  tapis(7, 6, 'S'); tapis(7, 7, 'O'); tapis(6, 7, 'O')
-  poserMachine(e, l, 'froid', 4, 7)
-  tapis(3, 7, 'O')
-  poserMachine(e, l, 'vitrine', 0, 7)
-  e.argent = argent
 }
 
 export function duree(e: Etat, type: TypeMachine): number {
@@ -92,24 +70,6 @@ export function voisines(m: Machine): [number, number][] {
   return c
 }
 
-/**
- * Les tapis qui partent de la machine : à côté d'elle, sans revenir vers elle. Un tapis qui ne fait que
- * longer la machine (alimenté par un autre, et pas tourné vers l'extérieur) n'en fait pas partie.
- */
-export function departs(l: Local, m: Machine): Tapis[] {
-  const trouves: Tapis[] = []
-  for (const [x, y] of voisines(m)) {
-    const t = tapisEn(l, x, y)
-    if (!t) continue
-    const [dx, dy] = PAS[t.dir]
-    if (machineEn(l, x + dx, y + dy) === m) continue
-    const dehors = machineEn(l, x - dx, y - dy) === m
-    if (!dehors && l.tapis.some(a => a.x + PAS[a.dir][0] === x && a.y + PAS[a.dir][1] === y)) continue
-    trouves.push(t)
-  }
-  return trouves
-}
-
 /** Les ingrédients qui donnent son parfum au produit. */
 const PARFUMES: Stade[] = ['arome', 'glace', 'bac']
 
@@ -126,25 +86,59 @@ function donner(e: Etat, m: Machine, lot: Lot) {
   if (PARFUMES.includes(lot.stade)) m.aromes.push(lot.parfum)
 }
 
+/** Fait passer le produit de `t` sur `vers`. */
+function passer(t: Tapis, vers: Tapis, bouges: Set<Tapis>) {
+  vers.lot = { ...t.lot!, age: 0 }
+  t.lot = null
+  bouges.add(vers)
+}
+
+/** Une case essaie de faire avancer quelque chose ; vrai si ça a bougé. */
+function bouger(e: Etat, l: Local, t: Tapis, bouges: Set<Tapis>): boolean {
+  if (t.sorte === 'fusion' && !t.lot) { // elle va chercher, chaque entrée à son tour
+    const amont = entrees(l, t)
+    for (let i = 0; i < amont.length; i++) {
+      const k = ((t.tour ?? 0) + i) % amont.length
+      if (!amont[k].lot || bouges.has(amont[k])) continue
+      passer(amont[k], t, bouges)
+      t.tour = k + 1
+      return true
+    }
+    return false
+  }
+  if (!t.lot || bouges.has(t)) return false
+  if (t.sorte === 'repartiteur') {
+    const aval = sorties(l, t)
+    for (let i = 0; i < aval.length; i++) {
+      const k = ((t.tour ?? 0) + i) % aval.length
+      if (aval[k].lot) continue
+      passer(t, aval[k], bouges)
+      t.tour = k + 1
+      return true
+    }
+    return false
+  }
+  const [x, y] = [t.x + PAS[t.dir][0], t.y + PAS[t.dir][1]]
+  const m = machineEn(l, x, y)
+  if (m) {
+    if (!accepte(e, m, t.lot)) return false
+    donner(e, m, t.lot)
+    t.lot = null
+    return true
+  }
+  const vers = tapisEn(l, x, y)
+  if (!vers || vers.lot || vers.sorte === 'fusion') return false
+  passer(t, vers, bouges)
+  return true
+}
+
 /** Les tapis avancent d'une case. On repasse tant que quelque chose bouge : une file pleine avance d'un bloc. */
 function avancer(e: Etat, l: Local): void {
   const bouges = new Set<Tapis>()
   let encore = true
   while (encore) {
     encore = false
-    for (const t of l.tapis) {
-      if (!t.lot || bouges.has(t)) continue
-      const [dx, dy] = PAS[t.dir]
-      const m = machineEn(l, t.x + dx, t.y + dy)
-      const suivant = m ? undefined : tapisEn(l, t.x + dx, t.y + dy)
-      if (m && accepte(e, m, t.lot)) donner(e, m, t.lot)
-      else if (suivant && !suivant.lot) {
-        suivant.lot = { ...t.lot, age: 0 }
-        bouges.add(suivant)
-      } else continue
-      t.lot = null
-      encore = true
-    }
+    for (const t of l.tapis) if (bouger(e, l, t, bouges)) encore = true
   }
   for (const t of l.tapis) if (t.lot && !bouges.has(t)) t.lot.age++
 }
