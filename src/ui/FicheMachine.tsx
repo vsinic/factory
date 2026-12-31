@@ -1,34 +1,35 @@
-import { useChantier } from '../etat/chantier'
+import { useFiche } from '../etat/fiche'
 import { useMagasin, usePartie } from '../etat/magasin'
 import { NOM_MACHINE, NOM_PRODUIT } from '../etat/noms'
 import { connus } from '../sim/camion'
 import { LOCAL, MACHINES } from '../sim/donnees'
+import { ranger, vendre } from '../sim/briques'
 import { duree } from '../sim/local'
-import { departs } from '../sim/transport'
 import { entretenir } from '../sim/pannes'
 import { peutProduire, type Partie } from '../sim/partie'
 import type { Machine, Stade } from '../sim/types'
 import { euros, majuscule } from './format'
 import { cadences, recette } from './recette'
 
-function etatMachine(m: Machine, relie: boolean): string {
-  if (m.sortie.length && !m.enCours) return relie ? 'En pause, tout va bien : son tapis est plein, la suite a assez d’avance.' : 'Aucun tapis ne part d’elle : relie-la.'
+function etatMachine(m: Machine): string {
+  if (m.sortie.length && !m.enCours) return 'En pause, tout va bien : l’étage suivant a assez d’avance.'
   if (m.panne > 0) return `En panne encore ${m.panne} min.`
-  if (m.type === 'vitrine') return 'Les bacs qui arrivent ici sont prêts à vendre.'
+  if (m.type === 'vitrine') return 'Met les boules dans ton stock.'
   if (m.enCours) return `En train de fabriquer, encore ${m.reste} min.`
   return 'Attend ses ingrédients.'
 }
 
 export function FicheMachine() {
-  const id = useChantier(s => s.machine)
+  const id = useFiche(s => s.machine)
   const { etat, local } = usePartie()
   const agir = useMagasin(s => s.agir)
   const m = local.machines.find(x => x.id === id)
   if (!m) return null
   const surMachine = (f: (p: Partie, x: Machine) => boolean | void) =>
     agir(p => { const x = p.local.machines.find(y => y.id === id); return x ? f(p, x) : false })
+  const fermer = () => useFiche.setState({ machine: null })
   const c = cadences(etat, m.type)
-  const attente = (Object.keys(MACHINES[m.type].entrees) as Stade[]).map(s => `${m.entrees[s] ?? 0} ${NOM_PRODUIT[s]}`).join(', ')
+  const attente = (Object.keys(MACHINES[m.type].entrees) as Stade[]).map(s => `${local.tampons[s]?.length ?? 0} ${NOM_PRODUIT[s]}`).join(', ')
   return (
     <div className="page fiche" role="dialog" aria-label={NOM_MACHINE[m.type]}>
       <h2>{NOM_MACHINE[m.type]}</h2>
@@ -36,8 +37,8 @@ export function FicheMachine() {
       {m.type === 'arome' && <p className="note">Coût : {euros(LOCAL.prixArome[m.recette])} par arôme de {m.recette}.</p>}
       {c.entre && <p className="note">Entre : {c.entre}</p>}
       {c.sort && <p className="note">Sort : {c.sort}. Rendement : {Math.round(m.rendement * 100)} %</p>}
-      <p>{etatMachine(m, departs(local, m).length > 0)}</p>
-      {attente && <p className="note">En attente : {attente}</p>}
+      <p>{etatMachine(m)}</p>
+      {attente && <p className="note">En attente à cet étage : {attente}</p>}
       {m.enCours && <progress max={duree(etat, m.type)} value={duree(etat, m.type) - m.reste} />}
       {m.type === 'arome' && (
         <>
@@ -60,7 +61,11 @@ export function FicheMachine() {
           </button>
         </>
       )}
-      <button className="principal" onClick={() => useChantier.setState({ machine: null })}>Fermer</button>
+      <div className="choix">
+        <button className="secondaire" onClick={() => { agir(p => ranger(p.local, m.id)); fermer() }}>Ranger</button>
+        <button className="secondaire" onClick={() => { agir(p => vendre(p.etat, p.local, m.id)); fermer() }}>Vendre {euros(MACHINES[m.type].prix / 2)}</button>
+      </div>
+      <button className="principal" onClick={fermer}>Fermer</button>
     </div>
   )
 }

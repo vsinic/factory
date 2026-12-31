@@ -3,7 +3,7 @@ import { acheterBac, eteSuivant, jourSuivant, minuteVente, nouvellePartie, peutP
 import { present } from './bonus'
 import { COMPETENCES, REGLES } from './donnees'
 import { minuteLocal, nouveauLocal } from './local'
-import { installerLigneDeDepart } from './depart'
+import { installerLigneDeDepart } from './briques'
 import { tirerPannes } from './pannes'
 import { minuteTournee } from './tournee'
 import type { Etat, Local } from './types'
@@ -45,14 +45,14 @@ export function acheterLocal({ etat, local }: Partie): boolean {
   etat.panneCamion = false
   etat.chapitre = 2
   etat.lieu = 'boutique'
-  installerLigneDeDepart(etat, local)
+  installerLigneDeDepart(local)
   return true
 }
 
 export function commencerEte({ etat, local }: Partie): void {
   if (etat.phase !== 'hiver') return
-  for (const m of local.machines) Object.assign(m, { entrees: {}, aromes: [], reste: 0, enCours: null, sortie: [], rendement: 0, alerte: false, panne: 0 })
-  for (const t of local.tapis) t.lot = null
+  for (const m of local.machines) Object.assign(m, { reste: 0, enCours: null, sortie: [], rendement: 0, alerte: false, panne: 0 })
+  local.tampons = {}
   eteSuivant(etat)
 }
 

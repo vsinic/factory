@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { fermerChantier, useChantier } from './etat/chantier'
 import { useHorloge } from './etat/horloge'
 import { usePartie } from './etat/magasin'
 import { useRegard } from './etat/regard'
 import { useSynchro, type Synchro } from './etat/synchro'
 import { useAideLabo } from './ui/aide'
 import { AideLabo } from './ui/AideLabo'
-import { Amenager } from './ui/Amenager'
 import { Atelier } from './ui/Atelier'
 import { Carnet } from './ui/Carnet'
 import { Conflit } from './ui/Conflit'
@@ -36,15 +34,12 @@ export function App({ synchro }: { synchro: Synchro }) {
   const { etat } = usePartie()
   const pret = useSynchro(s => s.pret)
   const conflit = useSynchro(s => s.conflit)
-  const chantier = useChantier(s => s.ouvert)
   const [onglet, setOnglet] = useState<Onglet>('vente')
   const { qualite, basculer } = useQualite()
   const [fenetre, setFenetre] = useState<'carnet' | 'nouvelle' | 'debug' | null>(null)
   const menu = useRef<HTMLElement>(null)
-  useEffect(() => { menu.current?.scrollTo(0, 0) }, [onglet, etat.phase, chantier])
+  useEffect(() => { menu.current?.scrollTo(0, 0) }, [onglet, etat.phase])
   useHorloge(pret && conflit === null)
-  const peutAmenager = etat.chapitre === 2 && (etat.phase === 'matin' || etat.phase === 'journee')
-  useEffect(() => { if (!peutAmenager) fermerChantier() }, [peutAmenager])
 
   const aide = useAideLabo(pret && etat.chapitre === 2)
   const page = etat.chapitre === 1 && onglet === 'labo' ? 'vente' : onglet // nouvelle partie
@@ -57,10 +52,10 @@ export function App({ synchro }: { synchro: Synchro }) {
       <Vue3D />
       <div className="colonne">
         <Entete />
-        {page !== 'labo' && !chantier && <Regard />}
-        <main ref={menu} className={`page menu ${etat.phase === 'hiver' && onglet === 'vente' || onglet === 'talents' ? 'large' : ''}`}>
-          {chantier ? <Amenager /> : Ecran ? <Ecran /> : <Labo aide={aide.ouvrir} />}
-          {page !== 'vente' && !chantier && etat.phase === 'journee' && <button className="principal" onClick={() => setOnglet('vente')}>Retour à la vente</button>}
+        {page !== 'labo' && <Regard />}
+        <main ref={menu} className={`page menu ${etat.phase === 'hiver' && onglet === 'vente' || onglet === 'talents' ? 'large' : ''} ${page === 'labo' ? 'haut' : ''}`}>
+          {Ecran ? <Ecran /> : <Labo aide={aide.ouvrir} />}
+          {page !== 'vente' && etat.phase === 'journee' && <button className="principal" onClick={() => setOnglet('vente')}>Retour à la vente</button>}
           <footer>
             <button className="lien" onClick={() => setFenetre('carnet')}>Carnet</button>
             <button className="lien" onClick={basculer}>Image {qualite === 'haute' ? 'détaillée' : 'légère'}</button>
@@ -68,11 +63,11 @@ export function App({ synchro }: { synchro: Synchro }) {
             <button className="lien" onClick={() => setFenetre('debug')}>Debug</button>
           </footer>
         </main>
-        {!chantier && <Onglets actif={page} choisir={setOnglet} />}
+        <Onglets actif={page} choisir={setOnglet} />
       </div>
       <div className="haut-droite"><HorsLigne /><Pastilles /></div>
       <Messages />
-      {!chantier && <FicheMachine />}
+      <FicheMachine />
       {fenetre === 'carnet' && <Carnet fermer={() => setFenetre(null)} />}
       {fenetre === 'nouvelle' && <NouvellePartie fermer={() => setFenetre(null)} />}
       {fenetre === 'debug' && <Debug fermer={() => setFenetre(null)} />}

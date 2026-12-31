@@ -18,6 +18,6 @@ describe('étapes du menu debug', () => {
   })
   it('le labo agrandi est bien relié', () => {
     const p = ETAPES.find(x => x.id === 'grandlabo')!.creer(4)
-    expect(analyser(p.etat, p.local)).toMatchObject({ malReliees: [], boulesParMinute: 0.5 })
+    expect(analyser(p.etat, p.local)).toMatchObject({ manque: [], boulesParMinute: 0.5 })
   })
 })

@@ -1,6 +1,6 @@
 // Menu debug : des parties toutes prêtes, à différents moments du jeu.
+import { ajouter } from './briques'
 import { remplir } from './camion'
-import { poserMachine, poserTapis } from './local'
 import { acheterLocal, commencerEte, creerPartie, type Partie } from './partie'
 import type { IdAmelioration } from './types'
 
@@ -42,13 +42,7 @@ function grandLabo(graine: number): Partie {
   e.competences = ['vente1', 'carnet1', 'carnet2']
   e.jour = 6
   e.argent = 2_000_000
-  poserMachine(e, l, 'cuve', 10, 1)
-  for (let x = 4; x < 10; x++) poserTapis(e, l, x, 0, 'E')
-  poserTapis(e, l, 10, 0, 'S')
-  poserTapis(e, l, 10, 3, 'S')
-  poserTapis(e, l, 10, 4, 'O')
-  poserTapis(e, l, 9, 4, 'O')
-  poserTapis(e, l, 8, 4, 'S')
+  ajouter(e, l, 'cuve')
   e.argent = 800_000
   return p
 }
@@ -67,6 +61,6 @@ export const ETAPES: Etape[] = [
   { id: 'avantlocal', nom: 'Juste avant le local', detail: 'Jour 9, assez d’argent pour l’acheter', creer: g => camion(g, 9, 350_000, true) },
   { id: 'hiver', nom: 'Premier hiver', detail: '8 étoiles et 5 500 €', creer: hiver },
   { id: 'local', nom: 'Petit local', detail: 'Été 2, labo de départ et camionnette en tournée', creer: local },
-  { id: 'grandlabo', nom: 'Labo agrandi', detail: 'Deux cuves en parallèle, trois parfums maison', creer: grandLabo },
+  { id: 'grandlabo', nom: 'Labo agrandi', detail: 'Deux cuves côte à côte, trois parfums maison', creer: grandLabo },
   { id: 'panne', nom: 'Labo en panne', detail: 'Une machine arrêtée, une autre à entretenir', creer: panne },
 ]

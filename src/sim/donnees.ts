@@ -67,13 +67,12 @@ export const MACHINES: Record<TypeMachine, ModeleMachine> = {
 export const PAR_BOULE: Record<Stade, number> = { lait: 1, sucre: 0.5, arome: 0.5, mix: 1, mur: 1, glace: 1, bac: 1 }
 
 export const LOCAL = {
-  largeur: 12,
-  hauteur: 10,
   prixLait: 8,
   prixSucre: 6,
   prixArome: { vanille: 42, fraise: 62, chocolat: 22, citron: 26, caramel: 46, pistache: 86 } as Record<Parfum, number>,
-  prixTapis: 1000,
-  prixSorte: 3000,
+  largeur: 12,
+  hauteur: 10,
+  maxParType: 4,
   chanceAlerte: 0.05,
   dureePanne: 180,
   prixEntretien: 3000,
@@ -83,7 +82,7 @@ export interface Competence { id: string; nom: string; cout: number; requiert: s
 export const COMPETENCES: Competence[] = [
   { id: 'labo1', nom: 'Turbine nerveuse', cout: 2, requiert: null, effet: 'Turbine : 3 min par cycle au lieu de 4' },
   { id: 'labo2', nom: 'Cuve isolée', cout: 3, requiert: 'labo1', effet: 'Cuve : 2 min par cycle au lieu de 3' },
-  { id: 'labo3', nom: 'Tapis motorisés', cout: 4, requiert: 'labo2', effet: 'Tapis : 2 cases par minute' },
+  { id: 'labo3', nom: 'Fournisseur du coin', cout: 4, requiert: 'labo2', effet: 'Arômes 25 % moins chers' },
   { id: 'vente1', nom: 'Coup de cuillère', cout: 2, requiert: null, effet: 'Service : 2 min au lieu de 3' },
   { id: 'vente2', nom: 'Grand auvent', cout: 3, requiert: 'vente1', effet: 'File : 9 clients au lieu de 6' },
   { id: 'vente3', nom: 'Banc à l’ombre', cout: 4, requiert: 'vente2', effet: 'Patience : 25 min au lieu de 15' },

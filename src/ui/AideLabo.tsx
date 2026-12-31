@@ -3,16 +3,15 @@ export function AideLabo({ fermer }: { fermer: () => void }) {
     <div className="voile">
       <div className="page fiche" role="dialog" aria-label="Comment marche le labo">
         <h2>Ton labo fabrique ta glace</h2>
-        <p>Chaque machine suit une recette : ce qui <b>entre</b>, ce qui <b>sort</b>, et le temps que ça prend. Les tapis portent les produits d’une machine à l’autre.</p>
+        <p>Il est fait de <b>briques</b> qui s’emboîtent de haut en bas. Ce qu’un étage fabrique passe tout seul au suivant.</p>
         <ol className="etapes">
-          <li><b>Arrivages</b> : lait, sucre, arômes. Chaque unité est payée.</li>
+          <li><b>Lait et sucre</b> : chaque unité est payée.</li>
           <li><b>Pasteurisateur</b> : lait + sucre → mix.</li>
           <li><b>Cuve</b> : le mix repose.</li>
-          <li><b>Turbine</b> : mix mûr + arôme → glace molle.</li>
-          <li><b>Cellule de froid</b> puis <b>vitrine</b> : les boules rejoignent ton stock.</li>
+          <li><b>Arôme et turbine</b> : mix mûr + arôme → glace molle. Touche l’arôme pour choisir le parfum.</li>
+          <li><b>Froid</b> puis <b>vitrine</b> : les boules rejoignent ton stock.</li>
         </ol>
-        <p><b>Pour produire plus :</b> l’onglet Labo montre ce qui ralentit. Dans « Aménager », ajoute cette machine, puis trace ses tapis en glissant le doigt.</p>
-        <p><b>Astuce :</b> deux tapis peuvent se rejoindre. Deux tapis qui partent d’une machine se partagent sa sortie.</p>
+        <p><b>Pour produire plus :</b> l’étage en jaune ralentit tout. Ajoute une brique à côté avec « + ».</p>
         <button className="principal" onClick={fermer}>Compris</button>
       </div>
     </div>

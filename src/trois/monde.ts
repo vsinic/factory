@@ -14,8 +14,7 @@ import { Finesse } from './finesse'
 import { groupe, jeter } from './formes'
 import { Machines } from './machines'
 import { alleger } from './matieres'
-import { caseSous, centre, type Case } from './repere'
-import { VueTapis } from './tapis'
+import { centre } from './repere'
 
 const DECORS: Record<Lieu, () => THREE.Group> = { plage: decorPlage, lac: decorLac, marche: decorMarche, boutique: decorLocal }
 
@@ -28,7 +27,6 @@ export class Monde {
   private readonly effets = new Effets(this.rendu, this.scene, this.cadrage.camera, this.ciel.soleil)
   private readonly clients = new Clients()
   private readonly machines = new Machines()
-  private readonly tapis = new VueTapis()
   private readonly labo = groupe(this.scene)
   private readonly decors = new Map<Lieu, THREE.Group>()
   private readonly dessus = new THREE.Scene()
@@ -39,10 +37,6 @@ export class Monde {
   private readonly finesse = new Finesse(() => this.redimensionner(this.toile.clientWidth, this.toile.clientHeight, this.zone))
   private avant = 0
   private zone: Zone = { x: 0, y: 0, l: 1, h: 1 }
-  private readonly curseur = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 0.1, 1),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false }),
-  )
   private chapitre: 1 | 2 | 0 = 0
   private aRedessiner = true
   private enJeu = false
@@ -57,12 +51,9 @@ export class Monde {
     parent.append(this.toile)
     this.rendu.shadowMap.enabled = true
     this.rendu.shadowMap.type = THREE.PCFShadowMap
-    this.curseur.visible = false
-    this.curseur.material.depthTest = false // visible même derrière une machine
-    this.curseur.renderOrder = 10
-    this.scene.add(this.clients.groupe, this.curseur)
+    this.scene.add(this.clients.groupe)
     this.dessus.add(this.clients.dessus)
-    this.labo.add(this.machines.groupe, this.tapis.groupe)
+    this.labo.add(this.machines.groupe)
     this.image = requestAnimationFrame(this.boucle)
   }
 
@@ -78,7 +69,6 @@ export class Monde {
     this.clients.actualiser(etat)
     if (etat.chapitre === 2) {
       this.machines.actualiser(local, etat)
-      this.tapis.actualiser(local)
     }
     const minute = etat.journee?.minute ?? -1
     if (minute !== this.minute) {
@@ -142,11 +132,6 @@ export class Monde {
     return r
   }
 
-  caseA(x: number, y: number): Case | null {
-    const p = this.rayon(x, y).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.06), new THREE.Vector3())
-    return p && this.chapitre === 2 ? caseSous(p.x, p.z) : null
-  }
-
   /** Identifiant de la machine dessinée sous ce point de l'écran. */
   machineA(x: number, y: number): number | null {
     if (this.chapitre !== 2) return null
@@ -160,17 +145,6 @@ export class Monde {
     return this.clients.viser(this.rayon(x, y))
   }
 
-  surligner(zone: { x: number; y: number; l: number; h: number; possible: boolean } | null): void {
-    this.curseur.visible = zone !== null
-    if (zone) {
-      const [x, z] = centre(zone.x, zone.y, zone.l, zone.h)
-      this.curseur.position.set(x, 0.14, z)
-      this.curseur.scale.set(zone.l, 1, zone.h)
-      this.curseur.material.color.set(zone.possible ? '#35c759' : '#ff3b30')
-    }
-    this.aRedessiner = true
-  }
-
   private readonly boucle = (t: number) => {
     this.image = requestAnimationFrame(this.boucle)
     const dt = Math.min(0.1, (t - this.avant) / 1000)
@@ -180,7 +154,6 @@ export class Monde {
     if (!anime && !this.aRedessiner) return // rien n'a bougé : on économise la batterie
     this.aRedessiner = false
     if (this.enJeu) this.fraction = Math.min(1, (t - this.tic) / this.dureeMinute)
-    this.tapis.animer(Math.max(0, this.fraction))
     this.machines.animer(t / 1000)
     this.cadrage.animer(dt)
     this.clients.animer(t / 1000, dt, 300 / this.dureeMinute)

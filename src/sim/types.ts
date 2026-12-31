@@ -70,34 +70,32 @@ export interface Etat {
   repere: { servis: number; recette: number; boules: number } // dernière journée, ramenée au beau temps
 }
 
-export type Dir = 'N' | 'E' | 'S' | 'O'
 export type TypeMachine = 'lait' | 'sucre' | 'arome' | 'pasteurisateur' | 'cuve' | 'turbine' | 'froid' | 'vitrine'
-/** Ce qui circule sur les tapis. */
+/** Ce qui passe d'une brique à la suivante. */
 export type Stade = 'lait' | 'sucre' | 'arome' | 'mix' | 'mur' | 'glace' | 'bac'
 
-export interface Lot { stade: Stade; parfum: Parfum; age: number }
-
+/** Une brique du labo. */
 export interface Machine {
   id: number
   type: TypeMachine
-  x: number // colonne de la case en haut à gauche
-  y: number // ligne de la case en haut à gauche
-  entrees: Partial<Record<Stade, number>> // ingrédients en attente
-  aromes: Parfum[] // parfums des ingrédients en attente (turbine, cellule de froid)
+  x: number // place dans la vue 3D, calculée par `disposer`
+  y: number
   reste: number // minutes de travail restantes ; 0 = ne travaille pas
-  enCours: Lot | null
-  sortie: Lot[] // produits finis qui attendent un tapis libre
+  enCours: Parfum | null // parfum de ce qui est en fabrication
+  sortie: Parfum[] // produits finis qui attendent de la place
   recette: Parfum // utilisé seulement par l'arrivage d'arômes
   rendement: number // part du temps passée à travailler, 0 à 1 (moyenne glissante)
   alerte: boolean // « la machine fait un bruit » : panne demain si pas d'entretien
   panne: number // minutes de panne restantes
 }
 
-/** Répartiteur : une entrée, ses sorties servies à tour de rôle. Fusion : ses entrées passent à tour de rôle. */
-export type Sorte = 'repartiteur' | 'fusion'
-export interface Tapis { x: number; y: number; dir: Dir; lot: Lot | null; sorte?: Sorte; tour?: number }
+/** Ce qui a été rangé, à remettre gratuitement. */
+export type Reserve = Partial<Record<TypeMachine, number>>
 
-/** Ce qui a été mis en réserve, à reposer gratuitement. */
-export type Piece = TypeMachine | 'tapis' | Sorte
-export type Reserve = Partial<Record<Piece, number>>
-export interface Local { version: 2; machines: Machine[]; tapis: Tapis[]; prochainId: number; reserve?: Reserve }
+export interface Local {
+  version: 3
+  machines: Machine[]
+  prochainId: number
+  reserve: Reserve
+  tampons: Partial<Record<Stade, Parfum[]>> // produits en attente entre deux étages (leur parfum)
+}

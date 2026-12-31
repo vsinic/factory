@@ -10,7 +10,7 @@ export function Onglets({ actif, choisir }: { actif: Onglet; choisir: (o: Onglet
   const { etat, local } = usePartie()
   const aFaire: Record<Onglet, boolean> = {
     vente: false,
-    labo: etat.chapitre === 2 && (local.machines.some(m => m.alerte || m.panne > 0) || analyser(etat, local).malReliees.length > 0),
+    labo: etat.chapitre === 2 && (local.machines.some(m => m.alerte || m.panne > 0) || analyser(etat, local).manque.length > 0),
     atelier: AMELIORATIONS.some(a => (prixAmelioration(etat, a.id) ?? Infinity) <= etat.argent),
     equipe: etat.equipe.length < PLACES_EQUIPE[etat.chapitre] && SALARIES.some(s => disponible(etat, s) && !etat.equipe.includes(s.id)),
     talents: COMPETENCES.some(c => !etat.competences.includes(c.id) && c.cout <= etat.etoiles && (!c.requiert || etat.competences.includes(c.requiert))),

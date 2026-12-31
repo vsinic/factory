@@ -31,34 +31,23 @@ automatiquement si l'appareil est lent (`src/trois/finesse.ts`).
 ## Anciennes parties
 `completer()` ajoute les champs manquants au chargement : une partie de la version 1.0 continue.
 
-## Labo façon usine (remplace les machines et la fonte de docs/05)
+## Labo en briques (remplace la grille, les tapis et la fonte de docs/05)
 
-Plus rien ne fond sur les tapis. Chaque machine a une recette et un temps de cycle (minutes de jeu) :
+Le labo est une chaîne d'étages, de haut en bas : lait et sucre, pasteurisateur, cuve, arôme et turbine, froid,
+vitrine. Chaque étage nourrit le suivant tout seul. On ajoute des briques côte à côte (quatre au plus par famille),
+on les range (remises gratuitement ensuite) ou on les vend à moitié prix.
 
-| Machine | Recette | Temps | Par minute |
+| Brique | Recette | Temps (min de jeu) | Par minute |
 |---|---|---|---|
-| Arrivage de lait | → 1 lait (0,08 €) | 1 | 1 lait |
-| Arrivage de sucre | → 1 sucre (0,06 €) | 2 | 0,5 sucre |
-| Arrivage d'arômes | → 1 arôme (prix selon le parfum) | 2 | 0,5 arôme |
-| Pasteurisateur | 2 lait + 1 sucre → 2 mix | 2 | 1 mix |
+| Lait | → 1 lait (0,08 €) | 1 | 1 |
+| Sucre | → 1 sucre (0,06 €) | 2 | 0,5 |
+| Arôme | → 1 arôme (prix selon le parfum) | 2 | 0,5 |
+| Pasteurisateur | 2 lait + 1 sucre → 2 mix | 2 | 1 |
 | Cuve | 1 mix → 1 mix mûr | 3 | 0,33 |
 | Turbine | 2 mix mûr + 1 arôme → 2 glaces molles | 4 | 0,5 |
-| Cellule de froid | 1 glace molle → 1 glace dure | 2 | 0,5 |
+| Froid | 1 glace molle → 1 glace dure | 2 | 0,5 |
 | Vitrine | 1 glace dure → 1 boule en stock | 0 | |
 
-- Un tapis porte une unité par case et avance d'une case par minute (deux avec « Tapis motorisés »).
-- Une machine garde au plus deux cycles d'ingrédients d'avance. Elle ne pose sa sortie que sur un tapis
-  voisin qui part d'elle (pas tourné vers elle, et pas un tapis qui ne fait que la longer) ; s'il y en a plusieurs, ils se partagent la sortie.
-- Deux tapis peuvent se rejoindre. Un produit qu'aucune machine n'accepte bouche le tapis.
-- Un local de l'ancienne version est remplacé par la nouvelle ligne offerte, le surplus remboursé.
-
-### Répartiteur et fusion (30 € chacun)
-
-- Le répartiteur sert à tour de rôle les tapis qui partent de lui ; la fusion laisse passer chaque entrée à son tour.
-- On les pose sur le sol ou sur un tapis existant.
-
-### Aménager au doigt
-
-- Toucher ne crée jamais rien : ça choisit (déplacer, tourner, ranger, vendre à moitié prix).
-- Ajouter ou déplacer : toucher une place, puis « Poser ici ». Les tapis se tracent en glissant, dans un mode à part.
-- « Ranger » met en réserve ; on repose gratuitement. « Annuler » revient en arrière, un tracé entier à la fois.
+- Entre deux étages attendent au plus deux cycles d'ingrédients par brique qui s'en sert.
+- La compétence « Tapis motorisés » (labo3) devient : arômes 25 % moins chers.
+- Un local à tapis est converti : machines gardées, tapis achetés remboursés.
