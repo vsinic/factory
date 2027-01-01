@@ -1,6 +1,6 @@
 import type * as THREE from 'three'
 import { LOCAL } from '../../sim/donnees'
-import { boite, boule, fusionner, groupe } from '../formes'
+import { boite, boule, cylindre, fusionner, groupe } from '../formes'
 import { centre } from '../repere'
 import { parasol } from './elements'
 
@@ -20,6 +20,14 @@ export function decorLocal(): THREE.Group {
     boite(g, 1.85, 1.08, 0.12, '#bfe9f5', x, 2.45, -4.98, 0.02)
     boule(g, 0.3, '#5f9e73', x - 0.45, 2.15, -4.92).scale.set(1, 0.7, 0.1)
     boule(g, 0.38, '#5f9e73', x + 0.4, 2.25, -4.92).scale.set(1, 0.7, 0.1)
+  }
+  for (const x of [-4.9, 3.4]) for (const y of [1.6, 2.5]) { // les étagères à bocaux
+    boite(g, 2, 0.09, 0.45, '#c99b6d', x, y, -4.8, 0.02)
+    ;['#ffb3c1', '#fff1b8', '#a8d86e', '#a9764f', '#ff8f7a'].forEach((c, i) => cylindre(g, 0.15, 0.15, 0.36, c, x - 0.75 + i * 0.37, y + 0.23, -4.8))
+  }
+  for (const z of [-3, 0, 3]) { // les appliques
+    boite(g, 0.1, 0.5, 0.8, '#d99a4e', -5.95, 1.9, z, 0.03)
+    boule(g, 0.22, '#ffe45c', -5.75, 2.4, z)
   }
   parasol(g, -5, 6.2, '#ef6f6c', false)
   return fusionner(g)

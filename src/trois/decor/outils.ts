@@ -29,8 +29,8 @@ export function dune(p: P, x: number, z: number, lx: number, hy: number, lz: num
   }
 }
 export function oyat(p: P, x: number, z: number, y = 0) {
-  for (let i = 0; i < 6; i++) {
-    const c = ajouter(p, new THREE.ConeGeometry(0.035, 0.34 + h() * 0.2, 5), i % 2 ? '#9fae5c' : '#c2bf6e', x + h() * 0.16 - 0.08, y + 0.2, z + h() * 0.16 - 0.08)
+  for (let i = 0; i < 2; i++) {
+    const c = ajouter(p, new THREE.ConeGeometry(0.09, 0.3 + h() * 0.15, 5), i % 2 ? '#9fae5c' : '#c2bf6e', x + h() * 0.16 - 0.08, y + 0.2, z + h() * 0.16 - 0.08)
     c.rotation.set(h() * 0.7 - 0.35, 0, h() * 0.7 - 0.35)
   }
 }

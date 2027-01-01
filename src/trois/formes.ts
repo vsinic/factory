@@ -2,14 +2,13 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { mat, uvMonde } from './matieres'
+import { mat } from './matieres'
 
 type Parent = THREE.Object3D
-type Options = THREE.MeshPhysicalMaterialParameters
+type Options = THREE.MeshToonMaterialParameters
 
 export function ajouter(p: Parent, geo: THREE.BufferGeometry, couleur: string, x: number, y: number, z: number, o?: Options) {
   const m = new THREE.Mesh(geo, mat(couleur, o))
-  uvMonde(geo)
   m.position.set(x, y, z)
   m.castShadow = m.receiveShadow = true
   p.add(m)

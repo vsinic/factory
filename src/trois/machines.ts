@@ -1,16 +1,17 @@
 import * as THREE from 'three'
 import { MACHINES, PARFUMS } from '../sim/donnees'
 import type { Etat, Local, Machine, TypeMachine } from '../sim/types'
-import { ACIER, mat } from './matieres'
-import { boite, boule, cylindre, fusionner, groupe } from './formes'
+import { mat } from './matieres'
+import { boite, boule, cylindre, fusionner, groupe, jeter } from './formes'
 import { centre } from './repere'
+import { tuyaux } from './tuyaux'
 
 export const COULEUR_PARFUM = { vanille: '#fff1b8', fraise: '#ffb3c1', chocolat: '#a9764f', citron: '#ffe45c', caramel: '#d98e3f', pistache: '#a8d86e' } as const
 
 const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
   lait(g) {
-    cylindre(g, 0.34, 0.34, 0.8, '#f4f7fb', 0, 0.5, 0, ACIER)
-    cylindre(g, 0.18, 0.34, 0.2, '#f4f7fb', 0, 1, 0, ACIER)
+    cylindre(g, 0.34, 0.34, 0.8, '#f4f7fb', 0, 0.5, 0)
+    cylindre(g, 0.18, 0.34, 0.2, '#f4f7fb', 0, 1, 0)
     cylindre(g, 0.36, 0.36, 0.14, '#6fb3e0', 0, 0.55, 0)
   },
   sucre(g) {
@@ -22,21 +23,21 @@ const MODELES: Record<TypeMachine, (g: THREE.Group) => void> = {
     ;['#ffb3c1', '#a9764f', '#ffe45c'].forEach((c, i) => boule(g, 0.17, c, -0.2 + i * 0.2, 0.62, i === 1 ? 0.14 : -0.1))
   },
   pasteurisateur(g) {
-    cylindre(g, 0.85, 0.85, 1.4, '#d9dee6', 0, 0.8, 0, ACIER)
-    boule(g, 0.85, '#d9dee6', 0, 1.5, 0, ACIER).scale.y = 0.4
+    cylindre(g, 0.85, 0.85, 1.4, '#d9dee6', 0, 0.8, 0)
+    boule(g, 0.85, '#d9dee6', 0, 1.5, 0).scale.y = 0.4
     cylindre(g, 0.89, 0.89, 0.3, '#ef6f6c', 0, 0.8, 0)
     cylindre(g, 0.12, 0.12, 0.4, '#777f8c', 0, 1.95, 0)
   },
   cuve(g) {
-    cylindre(g, 0.78, 0.78, 1.1, '#d9dee6', 0, 0.65, 0, ACIER)
+    cylindre(g, 0.78, 0.78, 1.1, '#d9dee6', 0, 0.65, 0)
     cylindre(g, 0.82, 0.82, 0.25, '#f5b83d', 0, 0.8, 0)
-    boule(g, 0.78, '#d9dee6', 0, 1.2, 0, ACIER).scale.y = 0.35
+    boule(g, 0.78, '#d9dee6', 0, 1.2, 0).scale.y = 0.35
   },
   turbine(g) {
     boite(g, 1.8, 1.2, 0.86, '#ff9d8f', 0, 0.66, 0, 0.2)
-    cylindre(g, 0.34, 0.34, 0.1, '#eef2f6', 0.25, 0.75, 0.43, ACIER).rotation.x = Math.PI / 2
+    cylindre(g, 0.34, 0.34, 0.1, '#eef2f6', 0.25, 0.75, 0.43).rotation.x = Math.PI / 2
     cylindre(g, 0.16, 0.16, 0.14, '#5b4a57', 0.25, 0.75, 0.43).rotation.x = Math.PI / 2
-    cylindre(g, 0.16, 0.34, 0.42, '#d9dee6', 0, 1.45, 0, ACIER)
+    cylindre(g, 0.16, 0.34, 0.42, '#d9dee6', 0, 1.45, 0)
     ;['#a8f0a0', '#ffd35c', '#ef6f6c'].forEach((c, i) => boule(g, 0.06, c, -0.65 + i * 0.17, 1, 0.42))
   },
   froid(g) {
@@ -80,6 +81,12 @@ class Modele {
     this.groupe.userData.machine = m.id
     const brut = groupe(this.groupe)
     MODELES[m.type](brut)
+    // son socle, et un manomètre sur les machines de fabrication
+    boite(brut, l * 0.98, 0.14, h * 0.98, '#4c4a58', 0, 0.06, 0, 0.05)
+    if (MACHINES[m.type].produit) {
+      cylindre(brut, 0.17, 0.17, 0.07, '#fff8ec', -l * 0.22, 1.1, h * 0.44).rotation.x = Math.PI / 2
+      boite(brut, 0.03, 0.14, 0.03, '#c8443f', -l * 0.22, 1.13, h * 0.44 + 0.05, 0.01).rotation.z = -0.7
+    }
     this.corps = fusionner(brut)
     this.matieres = this.corps.children.map(c => (c as THREE.Mesh).material as THREE.Material)
     this.lampe = !MACHINES[m.type].produit ? null : boule(this.groupe, 0.1, '#ffffff', 0, HAUTEUR[m.type], 0)
@@ -123,6 +130,8 @@ export class Machines {
   readonly groupe = groupe(null)
   private readonly modeles = new Map<number, Modele>()
   private agitees = false
+  private conduites: THREE.Group | null = null
+  private plan = ''
 
   actualiser(local: Local, etat: Etat): void {
     // La salle montre quatre briques de chaque famille ; les suivantes travaillent sans être dessinées.
@@ -139,6 +148,12 @@ export class Machines {
         this.groupe.add(modele.groupe)
       }
       modele.actualiser(m, etat)
+    }
+    const plan = visibles.map(m => `${m.type}:${m.x},${m.y}`).join()
+    if (plan !== this.plan) {
+      this.plan = plan
+      if (this.conduites) jeter(this.conduites)
+      this.groupe.add((this.conduites = tuyaux(local)))
     }
     this.agitees = local.machines.some(m => m.alerte || m.panne > 0)
   }

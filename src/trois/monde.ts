@@ -14,7 +14,6 @@ import { Effets, type Qualite } from './effets'
 import { Finesse } from './finesse'
 import { groupe, jeter } from './formes'
 import { Machines } from './machines'
-import { alleger } from './matieres'
 import { centre } from './repere'
 
 const DECORS: Record<Lieu, () => THREE.Group> = { plage: decorPlage, lac: decorLac, marche: decorMarche, boutique: decorLocal }
@@ -24,8 +23,8 @@ export class Monde {
   readonly cadrage = new Cadrage()
   private readonly rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   private readonly scene = new THREE.Scene()
-  private readonly ciel = new Ciel(this.scene, this.rendu)
-  private readonly effets = new Effets(this.rendu, this.scene, this.cadrage.camera, this.ciel.soleil)
+  private readonly ciel = new Ciel(this.scene)
+  private readonly effets = new Effets(this.rendu, this.scene, this.cadrage.camera)
   private readonly clients = new Clients()
   private readonly machines = new Machines()
   private readonly labo = groupe(this.scene)
@@ -67,6 +66,7 @@ export class Monde {
       this.scene.add((this.equipement = equipement(etat)))
     }
     this.ciel.regler(etat.meteo, etat.chapitre)
+    this.effets.orage(etat.meteo === 'orage')
     this.clients.actualiser(etat)
     if (etat.chapitre === 2) {
       this.machines.actualiser(local, etat)
@@ -109,7 +109,7 @@ export class Monde {
       this.toile.dataset.taille = taille
       this.rendu.setPixelRatio(this.finesse.ratio)
       this.rendu.setSize(l, h)
-      this.effets.redimensionner(Math.floor(l * this.finesse.ratio), Math.floor(h * this.finesse.ratio))
+      this.effets.redimensionner(Math.floor(l * this.finesse.ratio), Math.floor(h * this.finesse.ratio), this.finesse.ratio)
     }
     this.cadrage.placer(l, h, zone)
     this.zone = zone
@@ -118,9 +118,10 @@ export class Monde {
 
   qualite(q: Qualite): void {
     this.effets.qualite(q)
-    alleger(q === 'basse')
     this.finesse.partir(q === 'haute' ? 2 : 1.5)
     this.ciel.ombres(q === 'haute' ? 4096 : 1024)
+    delete this.toile.dataset.taille
+    this.redimensionner(this.toile.clientWidth, this.toile.clientHeight, this.zone)
     this.aRedessiner = true
   }
 

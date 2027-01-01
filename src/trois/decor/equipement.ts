@@ -34,7 +34,7 @@ export function equipement(e: Etat): THREE.Group {
     }
   }
   if (camion) {
-    for (let i = 0; i < niveau(e, 'comptoir'); i++) boite(g, 0.9, 0.12, 0.5, '#d99a4e', 1.1 + i * 0.9, 1.15, 0.85, 0.05)
+    for (let i = 0; i < niveau(e, 'comptoir'); i++) boite(g, 0.6, 0.12, 0.45, '#d99a4e', i ? 1 : -2.05, 1.22, 1.15, 0.05)
     for (let i = 0; i < niveau(e, 'glaciere'); i++) {
       boite(g, 0.7, 0.55, 0.5, '#4f9fd8', -2.7, 0.3 + (i % 2) * 0.6, -0.9 + Math.floor(i / 2) * 0.7, 0.08)
       boite(g, 0.74, 0.12, 0.54, '#fff8ec', -2.7, 0.56 + (i % 2) * 0.6, -0.9 + Math.floor(i / 2) * 0.7, 0.05)
