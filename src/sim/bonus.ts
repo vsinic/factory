@@ -15,7 +15,8 @@ export function present(e: Etat, id: IdSalarie): boolean {
   return true
 }
 
-export const capacite = (e: Etat, chapitre = e.chapitre) => REGLES.capaciteStock[chapitre] + 80 * niveau(e, 'glaciere')
+export const capacite = (e: Etat, chapitre = e.chapitre) =>
+  REGLES.capaciteStock[chapitre] + 80 * niveau(e, 'glaciere') + (chapitre === 2 ? 800 * niveau(e, 'agrandissement') : 0)
 export const fileMax = (e: Etat) => (talent(e, 'vente2') ? 9 : REGLES.fileMax) + 2 * niveau(e, 'comptoir')
 export const prixBac = (e: Etat, p: Parfum) => Math.round(PRIX_BAC[p] * (e.evenement === 'promo' ? PART_PROMO : 1))
 export const loyer = (e: Etat) => Math.round(LOYER[e.lieu] * (present(e, 'kevin') ? 0.5 : 1))

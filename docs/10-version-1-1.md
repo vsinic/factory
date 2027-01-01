@@ -72,3 +72,10 @@ Labo en briques à faire glisser : validé par Valentin le 31/12, mis en ligne.
 
 Brique en option (400 €, une seule). Un maximum de boules par parfum, de 0 à 400 par pas de 20 : l'arrivage d'arômes
 du parfum s'arrête quand le stock et ce qui est en route l'atteignent.
+
+### S'agrandir (1/1)
+
+- Points de vente à acheter au local : 3 camionnettes (6 000, 9 000, 12 000 €) et 3 boutiques (mail 12 000 €,
+  Hossegor 22 000 €, Biarritz 40 000 €). Ils vendent le même stock ; leur file ne change pas la réputation.
+- « Agrandir le labo » (5 000 puis 15 000 €) : 4 briques de plus par famille et 800 boules de stock en plus.
+  La vue 3D dessine quatre briques par famille au plus.

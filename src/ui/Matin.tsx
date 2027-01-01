@@ -8,6 +8,7 @@ import type { Meteo } from '../sim/types'
 import { Evenement } from './Evenement'
 import { euros, heure } from './format'
 import { Lieux } from './Lieux'
+import { MesPoints } from './MesPoints'
 import { LocalAVendre } from './LocalAVendre'
 import { Objectif } from './Objectif'
 import { Stock } from './Stock'
@@ -53,7 +54,8 @@ export function Matin() {
         </div>
       </section>
       <Lieux />
-      <p className="note">À payer à l’ouverture : {euros(loyer(etat))} de loyer{salaires(etat) > 0 && ` et ${euros(salaires(etat))} de salaires`}{coutTournee(etat) > 0 && `, plus ${euros(coutTournee(etat))} pour la camionnette`}.</p>
+      <MesPoints />
+      <p className="note">À payer à l’ouverture : {euros(loyer(etat))} de loyer{salaires(etat) > 0 && ` et ${euros(salaires(etat))} de salaires`}{coutTournee(etat) > 0 && `, plus ${euros(coutTournee(etat))} pour les sorties`}.</p>
       <LocalAVendre />
       {stockTotal(etat) === 0 && <p className="note">Tu n’as rien à vendre pour l’instant.</p>}
       <button className="principal" onClick={() => agir(p => ouvrirTout(p.etat))}>Ouvrir</button>

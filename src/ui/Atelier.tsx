@@ -2,6 +2,7 @@ import { useMagasin, usePartie } from '../etat/magasin'
 import { niveau } from '../sim/bonus'
 import { AMELIORATIONS } from '../sim/donnees'
 import { ameliorer, prixAmelioration } from '../sim/gestion'
+import { Agrandir } from './Agrandir'
 import { euros } from './format'
 
 export function Atelier() {
@@ -10,6 +11,7 @@ export function Atelier() {
   return (
     <>
       <h2>L’atelier</h2>
+      {etat.chapitre === 2 && <Agrandir />}
       {([['labo', 'Ton labo'], ['stand', 'Ton point de vente'], ['carte', 'Ta carte']] as const).filter(([g]) => g !== 'labo' || etat.chapitre === 2).map(([groupe, titre]) => (
         <section key={groupe} className="liste">
           <h3>{titre}</h3>

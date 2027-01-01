@@ -1,5 +1,6 @@
 // Ajouter, ranger, vendre des briques. Rien à viser : chacune se met à son étage.
 import { LOCAL, MACHINES } from './donnees'
+import { niveau } from './bonus'
 import { nombreDe } from './local'
 import type { Etat, Local, TypeMachine } from './types'
 
@@ -23,8 +24,9 @@ export function disposer(l: Local): void {
 
 export const abordable = (e: Etat, l: Local, type: TypeMachine) => (l.reserve[type] ?? 0) > 0 || e.argent >= MACHINES[type].prix
 /** Un seul régulateur suffit. */
-export const maximum = (type: TypeMachine) => (type === 'regulateur' ? 1 : LOCAL.maxParType)
-export const peutAjouter = (e: Etat, l: Local, type: TypeMachine) => nombreDe(l, type) < maximum(type) && abordable(e, l, type)
+export const maximum = (e: Etat, type: TypeMachine) =>
+  type === 'regulateur' ? 1 : LOCAL.maxParType + 4 * niveau(e, 'agrandissement')
+export const peutAjouter = (e: Etat, l: Local, type: TypeMachine) => nombreDe(l, type) < maximum(e, type) && abordable(e, l, type)
 
 /** La réserve sert d'abord. */
 export function ajouter(e: Etat, l: Local, type: TypeMachine): boolean {
@@ -59,6 +61,6 @@ export function vendre(e: Etat, l: Local, id: number): boolean {
 
 /** La ligne offerte avec le local : une brique de chaque. */
 export function installerLigneDeDepart(l: Local): void {
-  const argent = { argent: Number.MAX_SAFE_INTEGER } as Etat
+  const argent = { argent: Number.MAX_SAFE_INTEGER, ameliorations: {} } as Etat
   for (const type of Object.keys(PLACES) as TypeMachine[]) if (type !== 'regulateur') ajouter(argent, l, type)
 }

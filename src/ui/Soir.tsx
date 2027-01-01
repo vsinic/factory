@@ -3,6 +3,7 @@ import { perteNuit } from '../sim/bonus'
 import { REGLES } from '../sim/donnees'
 import { ventes } from '../sim/quotidien'
 import { lendemain } from '../sim/partie'
+import { modele } from '../sim/points'
 import { Evenement } from './Evenement'
 import { euros } from './format'
 import { Objectif } from './Objectif'
@@ -19,7 +20,10 @@ export function Soir() {
     ['Clients servis', v.clientsServis], ['Clients perdus', v.clientsPerdus],
     ['Réputation', `${Math.round(etat.reputation)} / 100`],
   ]
-  if (c) lignes.splice(1, 0, ['dont boutique', euros(j.recette)], ['dont camionnette', euros(c.recette)])
+  const autres = etat.points.flatMap(p => (p.journee ? [[`dont ${modele(p.id).nom.toLowerCase()}`, euros(p.journee.recette)] as [string, string]] : []))
+  if (c || autres.length) {
+    lignes.splice(1, 0, ['dont boutique', euros(j.recette)], ...(c ? [['dont camionnette', euros(c.recette)] as [string, string]] : []), ...autres)
+  }
   return (
     <>
       <h2>Bilan du jour</h2>

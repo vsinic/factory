@@ -12,7 +12,7 @@ type Poignee = ReturnType<typeof useGlisser>['poignee']
 /** La boîte à briques : on en tire une vers la chaîne, on y ramène celles qu'on range. */
 export function Boite({ etat, local, poignee, ranger }: { etat: Etat; local: Local; poignee: Poignee; ranger: boolean }) {
   const detail = (t: TypeMachine) => {
-    if (nombreDe(local, t) >= maximum(t)) return 'complet'
+    if (nombreDe(local, t) >= maximum(etat, t)) return 'complet'
     return (local.reserve[t] ?? 0) > 0 ? `${local.reserve[t]} en réserve` : euros(MACHINES[t].prix)
   }
   return (

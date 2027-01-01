@@ -5,7 +5,7 @@ export type Meteo = 'canicule' | 'soleil' | 'nuageux' | 'orage'
 export type Phase = 'matin' | 'journee' | 'soir' | 'hiver'
 
 export type IdAmelioration =
-  | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets' | 'pourboires' | 'fournisseur' | 'melangeur' | 'refroidisseur' | 'entretien'
+  | 'cuilleres' | 'glaciere' | 'isolation' | 'enseigne' | 'parasols' | 'comptoir' | 'citron' | 'caramel' | 'pistache' | 'chantilly' | 'coulis' | 'cornets' | 'pourboires' | 'fournisseur' | 'melangeur' | 'refroidisseur' | 'entretien' | 'agrandissement'
 export type IdSalarie = 'leo' | 'kevin' | 'sam' | 'gerard' | 'maite' | 'ines'
 export type IdEvenement = 'vagues' | 'car' | 'fetelac' | 'brocante' | 'concurrent' | 'guepes' | 'journaliste' | 'promo'
   | 'musique' | 'juillet' | 'aout' | 'influenceur' | 'troisboules' | 'courses'
@@ -39,6 +39,10 @@ export interface Journee {
 /** La camionnette, une fois le local acheté. `lieu` null : elle reste au garage. */
 export interface Tournee { lieu: Lieu | null; journee: Journee | null }
 
+export type IdPoint = 'camion2' | 'camion3' | 'camion4' | 'mail' | 'hossegor' | 'biarritz'
+/** Un point de vente acheté en plus. */
+export interface Point { id: IdPoint; lieu: Lieu | null; journee: Journee | null }
+
 export interface Commande { parfum: Parfum; boules: number; prixTotal: number }
 
 export interface Etat {
@@ -69,6 +73,7 @@ export interface Etat {
   evenementDemain: IdEvenement | null
   objectif: Objectif | null
   tournee: Tournee
+  points: Point[] // camionnettes et boutiques achetées en plus
   objectifsReussis: number
   repere: { servis: number; recette: number; boules: number } // dernière journée, ramenée au beau temps
 }

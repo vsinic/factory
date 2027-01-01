@@ -1,5 +1,5 @@
 // Tous les nombres du jeu. Pour équilibrer, on change CE fichier et rien d'autre.
-import type { IdAmelioration, IdEvenement, IdSalarie, Lieu, Meteo, Parfum, Stade, TypeMachine } from './types'
+import type { IdAmelioration, IdEvenement, IdPoint, IdSalarie, Lieu, Meteo, Parfum, Stade, TypeMachine } from './types'
 
 export const PARFUMS: Parfum[] = ['vanille', 'fraise', 'chocolat', 'citron', 'caramel', 'pistache']
 
@@ -116,6 +116,7 @@ export const AMELIORATIONS: Amelioration[] = [
   { id: 'fournisseur', groupe: 'labo', nom: 'Fournisseur du village', effet: 'Lait et sucre 25 % moins chers par niveau', prix: [15000, 40000] },
   { id: 'melangeur', groupe: 'labo', nom: 'Mélangeur rapide', effet: 'Pasteurisateur : 1 min au lieu de 2', prix: [60000] },
   { id: 'refroidisseur', groupe: 'labo', nom: 'Grand froid', effet: 'Froid : 1 min au lieu de 2', prix: [50000] },
+  { id: 'agrandissement', groupe: 'labo', nom: 'Agrandir le labo', effet: '4 briques de plus par famille et 800 boules de stock en plus', prix: [500000, 1500000] },
   { id: 'entretien', groupe: 'labo', nom: 'Contrat d’entretien', effet: 'Plus aucune machine en panne', prix: [35000] },
   { id: 'chantilly', groupe: 'carte', nom: 'Chantilly', effet: 'Un client sur trois en prend, +0,60 €', prix: [15000] },
   { id: 'coulis', groupe: 'carte', nom: 'Coulis de fruits', effet: 'Un client sur trois en prend, +0,50 €', prix: [22000] },
@@ -173,3 +174,16 @@ export const EVENEMENTS: Evenement[] = [
 export const PART_PROMO = 2 / 3
 /** Part des clients qui demandent le parfum à la mode. */
 export const PART_TENDANCE = 0.6
+
+/** Points de vente à acheter au chapitre 2. `charges` : payées à chaque ouverture (les camionnettes paient en plus leur emplacement). */
+export interface ModelePoint {
+  id: IdPoint; type: 'camion' | 'boutique'; nom: string; prix: number; charges: number; attrait: number; apres?: IdPoint
+}
+export const POINTS: ModelePoint[] = [
+  { id: 'camion2', type: 'camion', nom: 'Deuxième camionnette', prix: 600000, charges: 3000, attrait: 1 },
+  { id: 'camion3', type: 'camion', nom: 'Troisième camionnette', prix: 900000, charges: 3000, attrait: 1, apres: 'camion2' },
+  { id: 'camion4', type: 'camion', nom: 'Quatrième camionnette', prix: 1200000, charges: 3000, attrait: 1, apres: 'camion3' },
+  { id: 'mail', type: 'boutique', nom: 'Boutique du mail', prix: 1200000, charges: 12000, attrait: 1 },
+  { id: 'hossegor', type: 'boutique', nom: 'Boutique d’Hossegor', prix: 2200000, charges: 20000, attrait: 1.3 },
+  { id: 'biarritz', type: 'boutique', nom: 'Boutique de Biarritz', prix: 4000000, charges: 35000, attrait: 1.6 },
+]

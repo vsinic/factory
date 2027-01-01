@@ -36,7 +36,7 @@ export function tirerObjectif(e: Etat, carte: Parfum[]): Objectif {
 
 /** Les ventes du jour, boutique et camionnette réunies. */
 export function ventes(e: Etat): Pick<Journee, 'clientsServis' | 'clientsPerdus' | 'boulesVendues' | 'recette'> & { parParfum: (p: Parfum) => number } {
-  const js = [e.journee, e.tournee.journee].filter(j => j !== null)
+  const js = [e.journee, e.tournee.journee, ...e.points.map(p => p.journee)].filter(j => j !== null)
   const somme = (f: (j: Journee) => number) => js.reduce((s, j) => s + f(j), 0)
   return {
     clientsServis: somme(j => j.clientsServis), clientsPerdus: somme(j => j.clientsPerdus),
@@ -69,7 +69,7 @@ export function bilan(e: Etat): void {
 /** Une partie d'une ancienne version : ajoute ce qui n'existait pas. */
 export function completer(e: Etat): void {
   const defaut: Partial<Etat> = {
-    tournee: { lieu: 'plage', journee: null },
+    tournee: { lieu: 'plage', journee: null }, points: [],
     ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null, parfumsCoupes: [],
     objectif: null, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
   }

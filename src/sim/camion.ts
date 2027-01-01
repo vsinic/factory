@@ -24,7 +24,7 @@ export function nouvellePartie(graine: number): Etat {
   const e: Etat = {
     version: 1, rng: graine, ete: 1, jour: 1, phase: 'matin', chapitre: 1,
     argent: REGLES.argentDepart, argentDebutEte: REGLES.argentDepart, reputation: 50, etoiles: 0,
-    competences: [], parfumsCoupes: [], stock: { vanille: 0, fraise: 0, chocolat: 0, citron: 0, caramel: 0, pistache: 0 }, prix: REGLES.prixDepart,
+    competences: [], parfumsCoupes: [], points: [], stock: { vanille: 0, fraise: 0, chocolat: 0, citron: 0, caramel: 0, pistache: 0 }, prix: REGLES.prixDepart,
     lieu: 'plage', meteo: 'soleil', meteoDemain: 'soleil', panneCamion: false, commande: null, journee: null,
     tournee: { lieu: 'plage', journee: null }, ameliorations: {}, investi: 0, equipe: [], evenement: null, evenementDemain: null,
     objectif: { ...PREMIER_OBJECTIF }, objectifsReussis: 0, repere: { servis: 50, recette: 20000, boules: 80 },
@@ -48,10 +48,10 @@ export function ouvrir(e: Etat): boolean {
 /** Part des passants que le prix ne rebute pas. */
 export const facteurPrix = (e: Etat) => borner(1 - (e.prix - (talent(e, 'carnet3') ? 50 : 0) - 250) / 250, 0.3, 1.3)
 
-export function chanceClient(e: Etat, minute: number): number {
+export function chanceClient(e: Etat, minute: number, attrait = 1): number {
   const parHeure = AFFLUENCE[e.lieu][Math.floor(minute / 60)] ?? 0
   const fRep = 0.5 + e.reputation / 100
-  return (parHeure * METEO[e.meteo].facteur * facteurPrix(e) * fRep * affluence(e, minute)) / 60
+  return (parHeure * METEO[e.meteo].facteur * facteurPrix(e) * fRep * affluence(e, minute) * attrait) / 60
 }
 
 const echo = (e: Etat) => (e.evenement === 'journaliste' ? 2 : 1)
@@ -62,12 +62,12 @@ function perdre(e: Etat) {
 }
 
 /** Avance d'UNE minute de jeu. Ordre fixe : arrivée, service, patience, heure. */
-export function minuteVente(e: Etat): void {
+export function minuteVente(e: Etat, attrait = 1): void {
   const j = e.journee
   if (e.phase !== 'journee' || !j) return
 
   // 1. arrivée d'un client
-  if (tirer(e) < chanceClient(e, j.minute)) {
+  if (tirer(e) < chanceClient(e, j.minute, attrait)) {
     const r = tirer(e)
     const boules = e.evenement === 'troisboules' ? 3 : r < 0.5 ? 1 : r < 0.9 ? 2 : 3
     const choix = carte(e)
@@ -148,6 +148,7 @@ function preparerMatin(e: Etat) {
   e.phase = 'matin'
   e.journee = null
   e.tournee.journee = null
+  for (const p of e.points) p.journee = null
   e.meteo = e.meteoDemain
   e.meteoDemain = tirerMeteo(e)
   e.evenement = e.evenementDemain
@@ -173,6 +174,7 @@ export function jourSuivant(e: Etat): void {
     e.phase = 'hiver'
     e.journee = null
     e.tournee.journee = null
+    for (const p of e.points) p.journee = null
     return
   }
   e.jour++

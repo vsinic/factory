@@ -125,11 +125,13 @@ export class Machines {
   private agitees = false
 
   actualiser(local: Local, etat: Etat): void {
-    for (const [id, m] of this.modeles) if (!local.machines.some(x => x.id === id && x.type === m.machine.type && x.x === m.machine.x && x.y === m.machine.y)) {
+    // La salle montre quatre briques de chaque famille ; les suivantes travaillent sans être dessinées.
+    const visibles = local.machines.filter((m, i) => local.machines.slice(0, i).filter(x => x.type === m.type).length < 4)
+    for (const [id, m] of this.modeles) if (!visibles.some(x => x.id === id && x.type === m.machine.type && x.x === m.machine.x && x.y === m.machine.y)) {
       m.detruire()
       this.modeles.delete(id)
     }
-    for (const m of local.machines) {
+    for (const m of visibles) {
       let modele = this.modeles.get(m.id)
       if (!modele) {
         modele = new Modele(m)
