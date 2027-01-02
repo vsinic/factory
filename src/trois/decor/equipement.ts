@@ -26,7 +26,7 @@ export function equipement(e: Etat): THREE.Group {
   }
   const n = niveau(e, 'enseigne')
   if (n > 0) {
-    const p = camion ? groupe(g, 1.2, 2.55, 0) : groupe(g, -1, 3.75, -5.1)
+    const p = camion ? groupe(g, 1.3, 2.2, -0.4) : groupe(g, -1, 3.75, -5.1)
     boite(p, 1.1 + n * 0.35, 0.6, 0.16, '#c8443f', 0, 0.42, 0, 0.1)
     for (const s of [-0.4, 0.4]) cylindre(p, 0.04, 0.04, 0.3, '#eeeeee', s, 0.05, 0)
     for (let i = 0; i < 3 + n * 2; i++) {

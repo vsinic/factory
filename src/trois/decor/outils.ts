@@ -1,6 +1,7 @@
 // Ce que les trois décors de la camionnette partagent.
 import * as THREE from 'three'
 import { ajouter, boite, boule, cylindre, groupe } from '../formes'
+import { feuillage } from './feuillage'
 type P = THREE.Object3D
 let graine = 11
 /** Hasard fixe : le décor est le même à chaque fois. */
@@ -55,7 +56,7 @@ export function pinLandais(p: P, x: number, z: number, e = 1) {
   g.scale.setScalar(e)
   const t = cylindre(g, 0.09, 0.17, 2.7, '#9a6b47', 0.1, 1.3, 0)
   t.rotation.z = -0.08
-  for (const [a, b, c, r] of [[0.25, 2.85, 0, 0.75], [0.75, 2.6, 0.25, 0.45], [-0.3, 2.6, -0.25, 0.5], [0.2, 3.15, 0.1, 0.45]]) boule(g, r, '#5f9e73', a, b, c).scale.y = 0.5
+  for (const [a, b, c, r] of [[0.25, 2.85, 0, 0.75], [0.75, 2.6, 0.25, 0.45], [-0.3, 2.6, -0.25, 0.5], [0.2, 3.15, 0.1, 0.45]]) feuillage(g, r, '#4f7f5c', a, b, c, 0.5)
 }
 export function fanions(p: P, a: THREE.Vector3, b: THREE.Vector3) {
   const couleurs = ['#ef6f6c', '#fff8ec', '#3f8f6b', '#f5b83d', '#3b6fa8']

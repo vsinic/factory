@@ -32,7 +32,7 @@ vec3 encre(vec3 c){
   vec3 p[10];
   p[0]=vec3(.96,.91,.78); p[1]=vec3(.91,.36,.22); p[2]=vec3(.96,.71,.24); p[3]=vec3(.13,.36,.45); p[4]=vec3(.36,.66,.62);
   p[5]=vec3(.20,.17,.22); p[6]=vec3(.55,.62,.33); p[7]=vec3(.93,.62,.48); p[8]=vec3(.58,.35,.22); p[9]=vec3(.73,.84,.76);
-  vec3 s = mix(vec3(dot(c, vec3(.3,.6,.1))), c, 1.35);
+  vec3 s = mix(vec3(dot(c, vec3(.3,.6,.1))), c, 1.18);
   float d = 9.; vec3 r = c;
   for (int i = 0; i < 10; i++) { vec3 e = s - p[i]; float v = dot(e*e, vec3(.3,.5,.2)); if (v < d) { d = v; r = p[i]; } }
   return r;
@@ -47,6 +47,6 @@ void main(){
   float point = length(fract(q / 6.) - .5);
   if (t.a > .5 && point < (1. - l) * .42 - .08) c *= .74;
   c *= .94 + .09 * bruit(px / 1.6);
-  if (traits > .5) c = mix(c, vec3(.20,.17,.22), bord(uv0) * .55);
+  if (traits > .5) c = mix(c, vec3(.20,.17,.22), bord(uv0) * .42);
   gl_FragColor = vec4(c, 1.);
 }`

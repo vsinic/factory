@@ -1,17 +1,24 @@
 import * as THREE from 'three'
 import { ajouter, boite, boule, cylindre, groupe } from '../formes'
+import { feuillage } from './feuillage'
 
 type Parent = THREE.Object3D
 
-export function personnage(p: Parent, chemise: string, peau = '#f2c39b', cheveux = '#5a3b2a'): THREE.Group {
+export function personnage(p: Parent, chemise: string, peau = '#e6b48f', cheveux = '#4e3527'): THREE.Group {
   const g = groupe(p, 0, 0, 0, Math.PI / 5)
-  cylindre(g, 0.19, 0.25, 0.55, chemise, 0, 0.48, 0)
-  boule(g, 0.19, chemise, 0, 0.75, 0)
-  for (const s of [-0.1, 0.1]) cylindre(g, 0.07, 0.07, 0.22, '#4d5a72', s, 0.11, 0)
-  boule(g, 0.24, peau, 0, 1.08, 0)
-  const coiffe = new THREE.SphereGeometry(0.255, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.1)
-  ajouter(g, coiffe, cheveux, 0, 1.11, -0.02).rotation.x = -0.3
-  for (const s of [-0.08, 0.08]) boule(g, 0.028, '#2b2b33', s, 1.08, 0.23)
+  for (const s of [-0.075, 0.075]) {
+    cylindre(g, 0.058, 0.045, 0.56, '#454c60', s, 0.3, 0)
+    boite(g, 0.1, 0.06, 0.18, '#332c2c', s, 0.03, 0.04, 0.02)
+  }
+  cylindre(g, 0.15, 0.11, 0.46, chemise, 0, 0.8, 0).scale.z = 0.65
+  for (const s of [-0.18, 0.18]) {
+    cylindre(g, 0.045, 0.035, 0.44, chemise, s, 0.8, 0).rotation.z = s * 0.9
+    boule(g, 0.04, peau, s * 1.45, 0.57, 0)
+  }
+  cylindre(g, 0.045, 0.045, 0.08, peau, 0, 1.06, 0)
+  boule(g, 0.135, peau, 0, 1.2, 0).scale.y = 1.12
+  const coiffe = new THREE.SphereGeometry(0.15, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.1)
+  ajouter(g, coiffe, cheveux, 0, 1.23, -0.012).rotation.x = -0.35
   return g
 }
 
@@ -27,7 +34,7 @@ export function pin(p: Parent, x: number, z: number, echelle = 1): void {
   g.scale.setScalar(echelle)
   cylindre(g, 0.13, 0.19, 1.9, '#9a6b47', 0, 0.95, 0)
   for (const [a, b, c, r] of [[0, 2.05, 0, 0.85], [0.5, 1.8, 0.2, 0.55], [-0.45, 1.85, -0.2, 0.6]]) {
-    boule(g, r, '#5f9e73', a, b, c).scale.y = 0.62
+    feuillage(g, r, '#4f7f5c', a, b, c, 0.62)
   }
 }
 

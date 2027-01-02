@@ -18,7 +18,7 @@ export function ajouter(p: Parent, geo: THREE.BufferGeometry, couleur: string, x
 export function boite(
   p: Parent, l: number, h: number, d: number, couleur: string, x: number, y: number, z: number, rayon = 0.12, o?: Options,
 ) {
-  const r = Math.min(rayon, l / 2.01, h / 2.01, d / 2.01)
+  const r = Math.min(rayon * 0.35, l / 2.01, h / 2.01, d / 2.01)
   return ajouter(p, new RoundedBoxGeometry(l, h, d, 3, r), couleur, x, y, z, o)
 }
 

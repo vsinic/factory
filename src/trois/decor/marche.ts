@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { ajouter, boite, boule, cylindre, fusionner, groupe } from '../formes'
 import { camionnette, parasol, personnage } from './elements'
+import { feuillage } from './feuillage'
 import { fanions, nappe, pinLandais, socle } from './outils'
 
 /** Maison landaise : murs blancs, pans de bois, grand toit de tuiles à deux pentes. */
@@ -17,29 +18,53 @@ function landaise(g: THREE.Object3D, x: number, z: number, l: number, bois: stri
   for (const dx of [-l / 2 + 0.06, -l / 6, l / 6, l / 2 - 0.06]) boite(m, 0.09, 1.9, 0.04, bois, dx, 0.95, face, 0.01)
   for (const y of [0.98, 1.88]) boite(m, l, 0.1, 0.05, bois, 0, y, face, 0.01)
   boite(m, 0.09, 0.85, 0.05, bois, 0, 2.3, face, 0.01)
-  for (const dx of [-l / 3, l / 3]) { boite(m, 0.34, 0.45, 0.06, '#9fd8ee', dx, 1.42, face, 0.02); for (const s of [-0.24, 0.24]) boite(m, 0.13, 0.5, 0.07, bois, dx + s, 1.42, face + 0.01, 0.02) }
-  boite(m, 0.45, 0.8, 0.06, bois, 0, 0.4, face, 0.02)
-  boite(m, l * 0.9, 0.1, 0.55, bois, 0, 0.95, face + 0.3, 0.02).rotation.x = 0.25
+  for (const dx of [-l / 3, l / 3]) { // fenêtres à petits carreaux, appui et volets à lames
+    boite(m, 0.44, 0.58, 0.05, '#f1e6cc', dx, 1.42, face, 0)
+    boite(m, 0.34, 0.48, 0.07, '#6d8f9c', dx, 1.42, face, 0)
+    boite(m, 0.025, 0.48, 0.09, '#f1e6cc', dx, 1.42, face, 0)
+    boite(m, 0.34, 0.025, 0.09, '#f1e6cc', dx, 1.46, face, 0)
+    boite(m, 0.52, 0.05, 0.16, '#b9a58c', dx, 1.11, face + 0.04, 0)
+    for (const s of [-0.31, 0.31]) {
+      boite(m, 0.17, 0.56, 0.06, bois, dx + s, 1.42, face + 0.01, 0)
+      for (let k = 0; k < 5; k++) boite(m, 0.13, 0.025, 0.08, '#f1e6cc', dx + s, 1.22 + k * 0.1, face + 0.01, 0)
+    }
+  }
+  boite(m, 0.52, 0.9, 0.04, '#f1e6cc', 0, 0.45, face, 0)
+  boite(m, 0.4, 0.82, 0.07, bois, 0, 0.42, face, 0)
+  boule(m, 0.03, '#d9b54a', 0.12, 0.42, face + 0.06)
+  boite(m, 0.7, 0.08, 0.3, '#b9a58c', 0, 0.04, face + 0.14, 0)
+  boite(m, 0.28, 0.75, 0.28, '#c9876a', l / 4, 2.85, -0.3, 0)
+  boite(m, 0.36, 0.08, 0.36, '#8f5a48', l / 4, 3.24, -0.3, 0)
+  for (const s of [-1, 1]) for (let k = 1; k < 5; k++) { // les rangs de tuiles
+    const t = k / 5
+    boite(m, 0.05, 0.05, 2.32, '#a9503e', (s * l * (1 - t)) / 2, 2.41 * 1 + 0.9 * t - 0.45 + 0.09, 0, 0)
+  }
 }
 function platane(g: THREE.Object3D, x: number, z: number, e = 1) {
   const a = groupe(g, x, 0, z); a.scale.setScalar(e)
   boite(a, 0.9, 0.12, 0.9, '#9a6b47', 0, 0.06, 0, 0.02)
   cylindre(a, 0.11, 0.17, 1.9, '#d9cbb8', 0, 0.95, 0)
-  for (const [dx, y, dz, r] of [[0, 2.35, 0, 0.75], [0.5, 2.1, 0.2, 0.5], [-0.5, 2.15, -0.1, 0.55], [0.05, 2.85, -0.1, 0.45]]) boule(a, r, '#8fc97a', dx, y, dz)
+  for (const [dx, y, dz, r] of [[0, 2.35, 0, 0.75], [0.5, 2.1, 0.2, 0.5], [-0.5, 2.15, -0.1, 0.55], [0.05, 2.85, -0.1, 0.45]]) feuillage(a, r, '#7ba56a', dx, y, dz)
 }
 function etal(g: THREE.Object3D, x: number, z: number, toit: string, marchandise: string[], a = 0) {
   const e = groupe(g, x, 0, z, a)
-  boite(e, 1.8, 0.7, 0.9, '#d99a4e', 0, 0.35, 0, 0.04)
-  boite(e, 1.86, 0.45, 0.04, toit, 0, 0.45, 0.47, 0.01)
-  for (const px of [-0.85, 0.85]) for (const pz of [-0.42, 0.42]) cylindre(e, 0.035, 0.035, 1.9, '#eeeeee', px, 0.95, pz)
-  for (let i = 0; i < 6; i++) {
-    const t = boite(e, 0.34, 0.07, 1.3, i % 2 ? '#fff8ec' : toit, -0.85 + i * 0.34, 1.98, 0.05, 0.02); t.rotation.x = 0.16
-    boite(e, 0.3, 0.16, 0.05, i % 2 ? '#fff8ec' : toit, -0.85 + i * 0.34, 1.8, 0.7, 0.02)
+  boite(e, 1.7, 0.05, 0.85, '#8a6a4e', 0, 0.72, 0, 0) // le plateau sur tréteaux, et sa nappe
+  boite(e, 1.72, 0.34, 0.02, toit, 0, 0.55, 0.43, 0)
+  for (const px of [-0.75, 0.75]) for (const pz of [-0.35, 0.35]) cylindre(e, 0.025, 0.025, 0.72, '#55504f', px, 0.36, pz)
+  for (const px of [-0.85, 0.85]) for (const pz of [-0.45, 0.45]) cylindre(e, 0.018, 0.018, 2, '#77747a', px, 1, pz)
+  for (let i = 0; i < 10; i++) { // la toile à deux pentes et son feston
+    const c = i % 2 ? '#f1e6cc' : toit, px = -0.81 + i * 0.18
+    for (const s of [-1, 1]) boite(e, 0.18, 0.025, 0.56, c, px, 2.1, s * 0.25, 0).rotation.x = s * 0.3
+    boite(e, 0.16, 0.12, 0.02, c, px, 1.94, 0.52, 0)
   }
-  for (let i = 0; i < 18; i++) boule(e, 0.12, marchandise[Math.floor(i / 6) % marchandise.length], -0.7 + (i % 6) * 0.28, 0.8, -0.25 + Math.floor(i / 6) * 0.25)
-  personnage(e, toit).position.set(0.3, 0.2, -0.65)
-  boite(e, 0.5, 0.3, 0.4, '#9a6b47', -1.15, 0.15, 0.3, 0.03)
-  boule(e, 0.16, marchandise[0], -1.15, 0.36, 0.3)
+  for (let c = 0; c < 3; c++) { // trois cagettes bien remplies
+    const cx = -0.54 + c * 0.54
+    boite(e, 0.48, 0.1, 0.62, '#a8825c', cx, 0.79, 0.02, 0)
+    for (let i = 0; i < 20; i++) boule(e, 0.055, marchandise[c % marchandise.length], cx - 0.17 + (i % 4) * 0.115, 0.86 + (i % 3) * 0.012, -0.21 + Math.floor(i / 4) * 0.115)
+    boite(e, 0.16, 0.1, 0.02, '#f1e6cc', cx, 0.78, 0.44, 0)
+  }
+  personnage(e, toit).position.set(0.3, 0, -0.65)
+  for (let i = 0; i < 2; i++) boite(e, 0.46, 0.2, 0.34, '#a8825c', -1.15, 0.1 + i * 0.21, 0.25, 0)
 }
 
 export function decorMarche(): THREE.Group {
