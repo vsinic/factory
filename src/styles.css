@@ -90,7 +90,7 @@ section .ligne { margin-top: 6px; }
 .evenement { background: #fbe3b0; border-radius: 12px; padding: 8px 12px; line-height: 21px; font-size: 15px; }
 .coup { background: #f5b83d; } .sous { display: block; }
 
-.regard { flex: none; align-self: flex-start; display: flex; gap: 4px; padding: 4px; max-width: 100%; overflow-x: auto; }
+.regard { flex: none; align-self: flex-start; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; max-width: 100%; }
 .regard button { flex: none; }
 .regard button { background: none; font-size: 14px; padding: 4px 10px; }
 .regard button[aria-pressed='true'] { background: #2f7f6e; color: #fff; }
@@ -145,7 +145,8 @@ section .ligne { margin-top: 6px; }
   .colonne, .colonne:has(.large) { inset: 0; width: auto; gap: 0; }
   .entete { margin: 54px 10px 0; padding: 6px 14px; font-size: 14px; line-height: 20px; background: #fffaf0ee; }
   .entete h1 { font-size: 18px; line-height: 22px; }
-  .regard { margin: 6px 10px 0; }
+  .regard { margin: 6px 10px 0; max-width: calc(100% - 20px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .regard::-webkit-scrollbar { display: none; }
   .menu { max-height: 46%; border-radius: 16px 16px 0 0; padding: 12px 14px; margin-top: auto; }
   .menu.haut { max-height: 70%; height: 70%; overflow: hidden; }
   .menu.haut > footer { display: none; }
