@@ -26,6 +26,16 @@ const LIEUX: Record<1 | 2, { place: (i: number) => Point; entree: Point; content
   },
 }
 
+/** Chacun sa façon d'attendre, face au comptoir : regarder autour, se dandiner, sautiller, se pencher. */
+function attendre(corps: THREE.Group, t: number, i: number): void {
+  const u = t + i * 2.3, style = i % 4
+  const envie = Math.max(0, Math.sin(u * 0.6)) // par moments seulement
+  corps.rotation.y = Math.PI * 0.85 + (style === 0 ? Math.sin(u * 0.9) * 1.1 * envie : Math.sin(u * 0.7) * 0.15)
+  corps.rotation.z = style === 1 ? Math.sin(u * 3) * 0.12 * envie : Math.sin(u * 2) * 0.03
+  corps.rotation.x = style === 3 ? envie * 0.18 : 0
+  corps.position.y += style === 2 ? Math.abs(Math.sin(u * 6)) * 0.22 * envie * envie : 0
+}
+
 interface Personne {
   corps: THREE.Group; glace: THREE.Group; bulle: THREE.Sprite
   client: number | null // null : il s'en va, ou il est libre
@@ -126,11 +136,11 @@ export class Clients {
         p.y = g.cible.y + Math.abs(Math.sin(t * 11 + i)) * 0.09
         g.corps.rotation.y = Math.atan2(dx, dz)
         g.corps.rotation.z = Math.sin(t * 11 + i) * 0.06
+        g.corps.rotation.x = 0
       } else {
         p.set(g.cible.x, g.cible.y, g.cible.z)
         if (g.client === null) return this.liberer(g)
-        g.corps.rotation.y = Math.PI * 0.85 + Math.sin(t * 0.7 + i * 2) * 0.15 // tournés vers le comptoir
-        g.corps.rotation.z = Math.sin(t * 2 + i * 1.3) * 0.03
+        attendre(g.corps, t, i)
       }
       g.bulle.position.set(p.x, 1.95, p.z)
     })

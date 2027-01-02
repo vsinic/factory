@@ -1,7 +1,10 @@
 // Le lac marin de Port d'Albret : île boisée, passerelle, paddles.
-import * as THREE from 'three'
-import { ajouter, boite, boule, cylindre, fusionner, groupe } from '../formes'
-import { camionnette, parasol, personnage } from './elements'
+import type * as THREE from 'three'
+import { boite, boule, cylindre, fusionner, groupe } from '../formes'
+import { flotteur, ride } from './eau'
+import { camionnette, parasol } from './elements'
+import { canard, flaneur, mouette } from './faune'
+import { baigneuse, jambes, transat, voilier } from './loisirs'
 import { h, nappe, oyat, pinLandais, planches, socle } from './outils'
 
 /** La grande résidence blanche aux toits orange, au bord du lac. */
@@ -39,31 +42,9 @@ export function decorLac(): THREE.Group {
     for (const dx of [-0.53, 0.53]) boite(g, 0.07, 0.06, 0.34, '#9a6b47', x + dx, y + 0.5, z, 0.02)
     if (i % 7 === 3) cylindre(g, 0.07, 0.07, y, '#9a6b47', x, y / 2, z)
   }
-  // Paddles, pédalo, voilier.
-  for (const [x, z, c, a] of [[-6.8, 0.6, '#ef6f6c', 0.6], [0.8, -4.2, '#f5b83d', -0.4], [-6, -2, '#fff8ec', 1.1]] as const) {
-    const p = groupe(g, x, 0.12, z, a)
-    boule(p, 0.6, c, 0, 0, 0).scale.set(0.4, 0.13, 1.1)
-    const s = personnage(p, '#3b6fa8'); s.scale.setScalar(0.65); s.position.y = 0.02
-    cylindre(p, 0.02, 0.02, 1, '#9a6b47', 0.24, 0.5, 0).rotation.z = 0.2
-  }
-  const voile = groupe(g, -7, 0.1, -4.6, 0.5)
-  boite(voile, 0.5, 0.22, 1.4, '#ffffff', 0, 0.1, 0, 0.14)
-  cylindre(voile, 0.025, 0.025, 1.6, '#9a6b47', 0, 0.9, 0)
-  const forme = new THREE.Shape()
-  forme.moveTo(0, 0); forme.lineTo(0.75, 0); forme.lineTo(0, 1.3)
-  ajouter(voile, new THREE.ShapeGeometry(forme), '#fff8ec', 0.02, 0.35, 0, { side: THREE.DoubleSide }).rotation.y = Math.PI / 2
   planches(g, -5, 1.6, 2.2, 1, 0.14)
   residence(g, 5.7, -5.7)
-  // La baigneuse au bonnet jaune, et la bronzeuse sur son transat.
-  cylindre(g, 0.14, 0.11, 0.38, '#141414', -6.4, 0.28, 2.2).scale.z = 0.6
-  boule(g, 0.13, '#d69e88', -6.4, 0.6, 2.2); boule(g, 0.135, '#ffc800', -6.4, 0.68, 2.18)
-  const transat = groupe(g, -5.2, 0, 5.4, 0.35)
-  boite(transat, 1.6, 0.08, 0.6, '#33555e', 0, 0.3, 0, 0.03)
-  boite(transat, 0.6, 0.08, 0.6, '#33555e', -0.95, 0.5, 0, 0.03).rotation.z = -0.75
-  for (const dx of [-0.6, 0.6]) boite(transat, 0.08, 0.3, 0.6, '#bd9462', dx, 0.14, 0, 0.02)
-  boite(transat, 0.55, 0.18, 0.28, '#ee3b3b', -0.2, 0.43, 0, 0.5)
-  boite(transat, 0.7, 0.11, 0.2, '#d69e88', 0.4, 0.4, 0, 0.5)
-  boule(transat, 0.15, '#d69e88', -0.62, 0.68, 0); boule(transat, 0.165, '#141414', -0.68, 0.73, -0.02)
+  transat(g, -5.2, 5.4)
   // La berge : chemin, tables, pins. La place de la file reste dégagée.
   nappe(g, [[-5, 6.45], [-3.6, 4.8], [-0.4, 4], [2, 3.9], [5, 4.2], [8.4, 3.2], [8.4, 4.4], [5.2, 5.3], [2.2, 5], [0, 5.3], [-2.2, 6], [-3.2, 6.45]], 0.1, '#d9cbb8', 0.02)
   camionnette(g, 0.2, -0.55)
@@ -76,5 +57,18 @@ export function decorLac(): THREE.Group {
   for (const [x, z, e] of [[7.8, -1.8, 0.9], [6.6, -2, 0.7], [7.9, 6, 0.8], [-7.6, 5.6, 0.7], [-4.6, -0.9, 0.55], [6, -1.4, 0.55]]) pinLandais(g, x, z, e)
   for (let i = 0; i < 45; i++) oyat(g, -3 + h() * 11, -2 + h() * 0.45)
   for (let i = 0; i < 70; i++) boule(g, 0.05, ['#fff8ec', '#ffe45c', '#ffb3c1'][i % 3], -1 + h() * 9, 0.04, 5.8 + h() * 0.6)
-  return fusionner(g)
+  const d = fusionner(g)
+  flotteur(d, -6.6, 0.6, '#ee3b3b', 1.1, 0, true)
+  flotteur(d, 0.8, -4.6, '#ffc800', 1.3, 2.2, true)
+  flotteur(d, -6, -2.2, '#ffffff', 0.9, 4.1, true)
+  voilier(d, -6.9, -4.6)
+  baigneuse(d, -6.4, 2.2)
+  jambes(d, -5.2, 5.4)
+  canard(d, -1.2, -2.9, 1.1, 0); canard(d, -1.2, -2.9, 1.1, -0.55, 0.65); canard(d, -1.2, -2.9, 1.1, -0.95, 0.6)
+  canard(d, 2.4, -4.4, 0.8, 3)
+  ;[[-7.6, -1], [-7, 1.6], [-5.6, -2.6], [1.8, -5.4], [2.6, -3.2], [6.6, -4], [-1.6, -5.9], [-7.8, -3.4]].forEach(([x, z], i) => ride(d, x, z, 0.5 + (i % 3) * 0.25, i * 0.37))
+  mouette(d, -3, 4, -4, 2.8, 0.4, 1); mouette(d, 4, 3.4, -4.5, 2, -0.55, 3)
+  flaneur(d, [-3, 5.2], [5, 4.6], '#33555e', 38, 0.2, true)
+  flaneur(d, [6.8, 4.2], [7.6, 0.4], '#ffc800', 22, 0.7)
+  return d
 }

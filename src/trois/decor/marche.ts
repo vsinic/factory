@@ -1,9 +1,12 @@
 // Le marché du mail André Rigale, le long du canal du Moïsan.
 import * as THREE from 'three'
 import { ajouter, boite, boule, cylindre, fusionner, groupe } from '../formes'
-import { camionnette, parasol, personnage } from './elements'
+import { ride } from './eau'
+import { camionnette, parasol } from './elements'
+import { canard, flaneur, mouette } from './faune'
+import { guirlande, vendeur } from './loisirs'
 import { feuillage } from './feuillage'
-import { fanions, nappe, pinLandais, socle } from './outils'
+import { nappe, pinLandais, socle } from './outils'
 
 /** Maison landaise : murs blancs, pans de bois, grand toit de tuiles à deux pentes. */
 function landaise(g: THREE.Object3D, x: number, z: number, l: number, bois: string) {
@@ -63,7 +66,6 @@ function etal(g: THREE.Object3D, x: number, z: number, toit: string, marchandise
     for (let i = 0; i < 20; i++) boule(e, 0.055, marchandise[c % marchandise.length], cx - 0.17 + (i % 4) * 0.115, 0.86 + (i % 3) * 0.012, -0.21 + Math.floor(i / 4) * 0.115)
     boite(e, 0.16, 0.1, 0.02, '#f1e6cc', cx, 0.78, 0.44, 0)
   }
-  personnage(e, toit).position.set(0.3, 0, -0.65)
   for (let i = 0; i < 2; i++) boite(e, 0.46, 0.2, 0.34, '#a8825c', -1.15, 0.1 + i * 0.21, 0.25, 0)
 }
 
@@ -97,8 +99,17 @@ export function decorMarche(): THREE.Group {
   }
   for (const [x1, x2, z] of [[-7.6, -2.2, -1.4], [3.4, 8, -1.4]]) {
     for (const x of [x1, x2]) cylindre(g, 0.04, 0.05, 2.7, '#3d3a45', x, 1.35, z)
-    fanions(g, new THREE.Vector3(x1, 2.65, z), new THREE.Vector3(x2, 2.65, z))
   }
   pinLandais(g, -8, -6, 0.7); pinLandais(g, -1.2, -5.6, 0.85); pinLandais(g, 0, -5.9, 0.65)
-  return fusionner(g)
+  const d = fusionner(g)
+  ;[[-6.5, 1.1, '#ee3b3b'], [-4.3, 1.1, '#3f8f6b'], [-6.5, 5.2, '#33555e'], [-1.2, 5.6, '#ffc800'], [1.5, 5.6, '#8e3434'], [5.8, -0.4, '#3f8f6b']]
+    .forEach(([x, z, c], i) => vendeur(d, (x as number) + 0.3, (z as number) - 0.65, c as string, i))
+  for (const [x1, x2, z] of [[-7.6, -2.2, -1.4], [3.4, 8, -1.4]]) guirlande(d, x1, x2, 2.65, z)
+  for (let i = 0; i < 9; i++) ride(d, -7.6 + i * 1.75 + (i > 3 ? 0.9 : 0), -2.6 - (i % 2) * 0.35, 0.45, i * 0.29)
+  canard(d, 4.6, -2.6, 0.9, 1); canard(d, 4.6, -2.6, 0.9, 0.4, 0.65)
+  mouette(d, 0, 4.4, -4, 3.5, 0.4, 0)
+  flaneur(d, [-7.8, 2.6], [-2.6, 2.9], '#ffffff', 21, 0, true)
+  flaneur(d, [7.8, 2.4], [3, 3.2], '#ff9469', 17, 0.4)
+  flaneur(d, [-3, 4.2], [3.4, 4.4], '#33555e', 24, 0.75)
+  return d
 }

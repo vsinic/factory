@@ -3,6 +3,7 @@ import { LOCAL } from '../../sim/donnees'
 import { boite, boule, cylindre, fusionner, groupe } from '../formes'
 import { centre } from '../repere'
 import { parasol } from './elements'
+import { flaneur, mouette } from './faune'
 
 /** La pièce du labo (12 × 10 cases) et, devant, la terrasse où les clients font la queue. */
 export function decorLocal(): THREE.Group {
@@ -30,5 +31,8 @@ export function decorLocal(): THREE.Group {
     boule(g, 0.22, '#ffe45c', -5.75, 2.4, z)
   }
   parasol(g, -5, 6.2, '#ef6f6c', false)
-  return fusionner(g)
+  const d = fusionner(g)
+  flaneur(d, [-5.4, 7], [5.4, 7], '#33555e', 30, 0.3, true)
+  mouette(d, -2, 5, -6, 4, 0.35, 0)
+  return d
 }

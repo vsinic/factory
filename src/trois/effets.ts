@@ -1,13 +1,14 @@
 // Rend la scène puis l'imprime comme une affiche (affiche.ts).
 import * as THREE from 'three'
 import { FRAGMENT, SOMMETS } from './affiche'
+import { TEMPS } from './vie'
 
 export type Qualite = 'haute' | 'basse'
 
 export class Effets {
   private readonly couleur = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
   private readonly uniformes = {
-    couleur: { value: this.couleur.texture }, taille: { value: new THREE.Vector2(1, 1) }, gris: { value: 0 },
+    couleur: { value: this.couleur.texture }, taille: { value: new THREE.Vector2(1, 1) }, gris: { value: 0 }, temps: TEMPS,
   }
   private readonly plan = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.uniformes, vertexShader: SOMMETS, fragmentShader: FRAGMENT }),
@@ -35,10 +36,10 @@ export class Effets {
     this.uniformes.taille.value.set(l, h)
   }
 
-  /** Image légère : ombres refaites une image sur trois quand tout bouge. */
-  dessiner(anime: boolean): void {
+  /** `ombres` : inutile de les refaire quand seul le décor s'anime. Image légère : une sur trois quand tout bouge. */
+  dessiner(anime: boolean, ombres: boolean): void {
     const r = this.rendu
-    r.shadowMap.needsUpdate = this.haute || !anime || this.images++ % 3 === 0
+    r.shadowMap.needsUpdate = ombres && (this.haute || !anime || this.images++ % 3 === 0)
     r.setRenderTarget(this.couleur)
     r.render(this.scene, this.camera)
     r.setRenderTarget(null)

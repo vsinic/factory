@@ -15,6 +15,7 @@ import { Finesse } from './finesse'
 import { groupe, jeter } from './formes'
 import { Machines } from './machines'
 import { centre } from './repere'
+import { animations, TEMPS, type Anim } from './vie'
 
 const DECORS: Record<Lieu, () => THREE.Group> = { plage: decorPlage, lac: decorLac, marche: decorMarche, boutique: decorLocal }
 
@@ -45,6 +46,9 @@ export class Monde {
   private dureeMinute = 300
   private fraction = 0
   private image = 0
+  private dessinee = 0
+  private readonly vie = new Map<Lieu, Anim[]>()
+  private readonly calme = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   constructor(private readonly parent: HTMLElement) {
     this.toile = this.rendu.domElement
@@ -88,6 +92,7 @@ export class Monde {
         const d = DECORS[lieu]()
         this.decors.set(lieu, d)
         this.scene.add(d)
+        this.vie.set(lieu, animations(d))
       }
       for (const [l, d] of this.decors) d.visible = l === lieu
     }
@@ -153,13 +158,20 @@ export class Monde {
     const anime = this.enJeu || this.clients.enMouvement || this.cadrage.enMouvement || (this.chapitre === 2 && this.machines.enMouvement)
     if (anime) this.finesse.mesurer((t - this.avant) / 1000)
     this.avant = t
-    if (!anime && !this.aRedessiner) return // rien n'a bougé : on économise la batterie
+    // au repos, le décor s'anime à 30 images par seconde, pour ménager la batterie
+    if (!anime && !this.aRedessiner && (this.calme || t - this.dessinee < 30)) return
+    const ombres = anime || this.aRedessiner
     this.aRedessiner = false
+    this.dessinee = t
+    if (!this.calme) {
+      TEMPS.value = (t / 1000) % 3600
+      for (const a of this.vie.get(this.lieu ?? 'plage') ?? []) a(TEMPS.value)
+    }
     if (this.enJeu) this.fraction = Math.min(1, (t - this.tic) / this.dureeMinute)
     this.machines.animer(t / 1000)
     this.cadrage.animer(dt)
     this.clients.animer(t / 1000, dt, 300 / this.dureeMinute)
-    this.effets.dessiner(anime)
+    this.effets.dessiner(anime, ombres)
     this.rendu.autoClear = false
     this.rendu.render(this.dessus, this.cadrage.camera)
     this.rendu.autoClear = true

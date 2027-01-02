@@ -7,7 +7,7 @@ export const FRAGMENT = `
 precision highp float;
 uniform sampler2D couleur;
 uniform vec2 taille;
-uniform float gris;
+uniform float gris, temps;
 varying vec2 uv0;
 /* un nuage : des bosses posées sur un dessous bien plat */
 float nuage(vec2 p, vec2 c, float t){
@@ -18,15 +18,17 @@ float nuage(vec2 p, vec2 c, float t){
 }
 float mouette(vec2 p, vec2 c, float t){
   vec2 q = (p - c) / t; q.x = abs(q.x);
-  return step(abs(q.y - .45 * sin(q.x * 3.14159)), .14 * (1. - q.x * .6)) * step(q.x, 1.);
+  return step(abs(q.y - (.3 + .25 * sin(temps * 5. + c.x * 40.)) * sin(q.x * 3.14159)), .14 * (1. - q.x * .6)) * step(q.x, 1.);
 }
 vec3 ciel(vec2 uv){
   float rapport = taille.x / taille.y;
   vec2 p = vec2(uv.x * rapport, uv.y);
   vec3 fond = mix(${vec('b6dbf7')}, vec3(.70,.74,.77), gris);
   if (length(p - vec2(.84 * rapport, .81)) < .09 * min(rapport, 1.)) fond = mix(${vec('ffc800')}, fond, gris * .9);
-  float n = max(nuage(p, vec2(.70 * rapport, .775), .03), nuage(p, vec2(.17 * rapport, .70), .022));
+  float large = rapport + .24;
+  float n = max(nuage(p, vec2(mod(.70 * rapport + temps * .007, large) - .12, .775), .03), nuage(p, vec2(mod(.17 * rapport + temps * .012, large) - .12, .70), .022));
   fond = mix(fond, vec3(.95,.98,.99), n);
+  p.x += sin(temps * .21) * .03; p.y += sin(temps * .33) * .008;
   float m = max(mouette(p, vec2(.80 * rapport, .69), .022), max(mouette(p, vec2(.90 * rapport, .66), .015), mouette(p, vec2(.86 * rapport, .63), .013)));
   return mix(fond, vec3(1.), m);
 }
