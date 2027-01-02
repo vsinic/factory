@@ -1,10 +1,13 @@
 // La vue 3D : lit la partie et la dessine. Ne modifie jamais la partie.
 import * as THREE from 'three'
 import type { Partie } from '../sim/partie'
-import type { Lieu } from '../sim/types'
+import type { Decor } from '../etat/regard'
 import { Cadrage, type Zone } from './cadrage'
 import { Ciel } from './ciel'
 import { Clients } from './clients'
+import { decorBiarritz } from './decor/biarritz'
+import { decorHossegor } from './decor/hossegor'
+import { decorMail } from './decor/mail'
 import { decorLocal } from './decor/local'
 import { cleEquipement, equipement } from './decor/equipement'
 import { decorLac } from './decor/lac'
@@ -17,7 +20,11 @@ import { Machines } from './machines'
 import { centre } from './repere'
 import { animations, TEMPS, type Anim } from './vie'
 
-const DECORS: Record<Lieu, () => THREE.Group> = { plage: decorPlage, lac: decorLac, marche: decorMarche, boutique: decorLocal }
+const DECORS: Record<Decor, () => THREE.Group> = {
+  plage: decorPlage, lac: decorLac, marche: decorMarche, boutique: decorLocal,
+  mail: decorMail, hossegor: decorHossegor, biarritz: decorBiarritz,
+}
+const VILLES: Decor[] = ['mail', 'hossegor', 'biarritz'] // des boutiques : rien à ajouter autour d'une camionnette
 
 export class Monde {
   readonly toile: HTMLCanvasElement
@@ -29,11 +36,11 @@ export class Monde {
   private readonly clients = new Clients()
   private readonly machines = new Machines()
   private readonly labo = groupe(this.scene)
-  private readonly decors = new Map<Lieu, THREE.Group>()
+  private readonly decors = new Map<Decor, THREE.Group>()
   private readonly dessus = new THREE.Scene()
   private equipement: THREE.Group | null = null
   private cle = ''
-  private lieu: Lieu | null = null
+  private lieu: Decor | null = null
   private gros = false
   private readonly finesse = new Finesse(() => this.redimensionner(this.toile.clientWidth, this.toile.clientHeight, this.zone))
   private avant = 0
@@ -47,7 +54,7 @@ export class Monde {
   private fraction = 0
   private image = 0
   private dessinee = 0
-  private readonly vie = new Map<Lieu, Anim[]>()
+  private readonly vie = new Map<Decor, Anim[]>()
   private readonly calme = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   constructor(private readonly parent: HTMLElement) {
@@ -62,16 +69,17 @@ export class Monde {
   }
 
   /** `msParMinute` : null quand le temps est arrêté. */
-  actualiser({ etat, local }: Partie, msParMinute: number | null): void {
-    this.changerDecor(etat.chapitre, etat.chapitre === 2 ? 'boutique' : etat.lieu, etat.phase === 'journee')
-    if (this.cle !== cleEquipement(etat)) {
-      this.cle = cleEquipement(etat)
+  actualiser({ etat, local, decor, vue, pres }: Partie & { decor: Decor; vue: string; pres: boolean }, msParMinute: number | null): void {
+    this.changerDecor(etat.chapitre, decor, pres)
+    const cle = VILLES.includes(decor) ? decor : cleEquipement(etat)
+    if (this.cle !== cle) {
+      this.cle = cle
       if (this.equipement) jeter(this.equipement)
-      this.scene.add((this.equipement = equipement(etat)))
+      this.scene.add((this.equipement = VILLES.includes(decor) ? groupe(null) : equipement(etat)))
     }
     this.ciel.regler(etat.meteo, etat.chapitre)
     this.effets.orage(etat.meteo === 'orage')
-    this.clients.actualiser(etat)
+    this.clients.actualiser(etat, vue)
     if (etat.chapitre === 2) {
       this.machines.actualiser(local, etat)
     }
@@ -86,7 +94,7 @@ export class Monde {
     this.aRedessiner = true
   }
 
-  private changerDecor(chapitre: 1 | 2, lieu: Lieu, journee: boolean): void {
+  private changerDecor(chapitre: 1 | 2, lieu: Decor, pres: boolean): void {
     if (this.lieu !== lieu) {
       if (!this.decors.has(lieu)) {
         const d = DECORS[lieu]()
@@ -97,13 +105,14 @@ export class Monde {
       for (const [l, d] of this.decors) d.visible = l === lieu
     }
     const change = this.chapitre !== chapitre
-    if (!change && this.lieu === lieu && this.gros === journee) return
+    if (!change && this.lieu === lieu && this.gros === pres) return
     this.chapitre = chapitre
     this.lieu = lieu
-    this.gros = journee
+    this.gros = pres
     this.labo.visible = chapitre === 2
-    if (chapitre === 2) this.cadrage.cibler([-6.3, -0.5, -5.3], [6.1, 2.8, 7.2], !change)
-    else if (journee) this.cadrage.cibler([-2.4, 0, -1.6], [6, 2.4, 3.2], !change) // de près : la file
+    if (chapitre === 2 && pres) this.cadrage.cibler([-6, 0, 0], [6.5, 3, 7.5], !change) // la terrasse et sa file
+    else if (chapitre === 2) this.cadrage.cibler([-6.3, -0.5, -5.3], [6.1, 2.8, 7.2], !change)
+    else if (pres) this.cadrage.cibler([-3, 0, 0], [4.8, 4, 3.4], !change) // de près : la file
     else this.cadrage.cibler([-8.5, -1.5, -6.5], [8.5, 2.2, 6.5], !change)
   }
 

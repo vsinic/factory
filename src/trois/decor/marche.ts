@@ -9,7 +9,7 @@ import { feuillage } from './feuillage'
 import { nappe, pinLandais, socle } from './outils'
 
 /** Maison landaise : murs blancs, pans de bois, grand toit de tuiles à deux pentes. */
-function landaise(g: THREE.Object3D, x: number, z: number, l: number, bois: string) {
+export function landaise(g: THREE.Object3D, x: number, z: number, l: number, bois: string) {
   const m = groupe(g, x, 0, z)
   boite(m, l, 1.9, 1.9, '#fffaf0', 0, 0.95, 0, 0.04)
   const pignon = new THREE.Shape(); pignon.moveTo(-l / 2, 0); pignon.lineTo(l / 2, 0); pignon.lineTo(0, 0.9)
@@ -43,7 +43,7 @@ function landaise(g: THREE.Object3D, x: number, z: number, l: number, bois: stri
     boite(m, 0.05, 0.05, 2.32, '#a9503e', (s * l * (1 - t)) / 2, 2.41 * 1 + 0.9 * t - 0.45 + 0.09, 0, 0)
   }
 }
-function platane(g: THREE.Object3D, x: number, z: number, e = 1) {
+export function platane(g: THREE.Object3D, x: number, z: number, e = 1) {
   const a = groupe(g, x, 0, z); a.scale.setScalar(e)
   boite(a, 0.9, 0.12, 0.9, '#9a6b47', 0, 0.06, 0, 0.02)
   cylindre(a, 0.11, 0.17, 1.9, '#d9cbb8', 0, 0.95, 0)

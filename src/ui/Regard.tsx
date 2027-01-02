@@ -1,15 +1,20 @@
 import { usePartie } from '../etat/magasin'
-import { camionSorti, useRegard } from '../etat/regard'
+import { useRegard, vueActive, vues } from '../etat/regard'
 
-/** Pour passer de la boutique à la camionnette pendant la journée. */
+/** Pour passer d'un point de vente à l'autre. */
 export function Regard() {
   const { etat } = usePartie()
-  const camion = useRegard(s => s.camion)
-  if (!camionSorti(etat)) return null
+  useRegard(s => s.vue)
+  const liste = vues(etat)
+  if (liste.length < 2) return null
+  const active = vueActive(etat).id
   return (
     <div className="page regard">
-      <button aria-pressed={!camion} onClick={() => useRegard.setState({ camion: false })}>Boutique <b>{etat.journee?.file.length ?? 0}</b></button>
-      <button aria-pressed={camion} onClick={() => useRegard.setState({ camion: true })}>Camionnette <b>{etat.tournee.journee?.file.length ?? 0}</b></button>
+      {liste.map(v => (
+        <button key={v.id} aria-pressed={v.id === active} onClick={() => useRegard.setState({ vue: v.id })}>
+          {v.nom}{etat.phase === 'journee' && <> <b>{v.etat.journee?.file.length ?? 0}</b></>}
+        </button>
+      ))}
     </div>
   )
 }

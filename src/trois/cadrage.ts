@@ -73,7 +73,7 @@ export class Cadrage {
   }
 
   zoomer(facteur: number): void {
-    this.zoom = THREE.MathUtils.clamp(this.zoom * facteur, 0.8, 5)
+    this.zoom = THREE.MathUtils.clamp(this.zoom * facteur, 0.3, 5)
     this.appliquer()
   }
 

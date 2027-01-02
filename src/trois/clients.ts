@@ -6,10 +6,10 @@ import { Envols, envie, type Humeur } from './bulles'
 import { cornet, personnage } from './decor/elements'
 import { fusionner, groupe } from './formes'
 
-const TENUES: [string, string, string][] = [
-  ['#ffd35c', '#f2c39b', '#5a3b2a'], ['#6aa9e0', '#c98f66', '#2d231f'], ['#f28ab2', '#f2c39b', '#5a3b2a'],
-  ['#8fc97a', '#e8b48c', '#d8a24a'], ['#b38ad8', '#8a5a3c', '#1f1a18'], ['#ff9f6b', '#f2c39b', '#c0552f'],
-  ['#5fc2b8', '#c98f66', '#3a2a22'], ['#f4efe6', '#e8b48c', '#777777'], ['#e2605c', '#8a5a3c', '#2d231f'],
+const TENUES: [string, string, string][] = [ // des couleurs franches : on doit les voir de loin
+  ['#ee3b3b', '#d69e88', '#6e3b29'], ['#33555e', '#ad735e', '#141414'], ['#ffc800', '#d69e88', '#6e3b29'],
+  ['#5e7350', '#d69e88', '#bd9462'], ['#8e3434', '#6e3b29', '#141414'], ['#ff9469', '#d69e88', '#8e3434'],
+  ['#141414', '#ad735e', '#141414'], ['#ffffff', '#d69e88', '#526a6e'], ['#526a6e', '#6e3b29', '#141414'],
 ]
 const NOMBRE = 18
 const VITESSE = 2.6 // unités par seconde, à la vitesse ×1
@@ -48,18 +48,19 @@ export class Clients {
   readonly dessus = new THREE.Group()
   private readonly envols = new Envols()
   private readonly gens: Personne[]
-  private avant = { recette: 0, servis: 0, chapitre: 0 }
+  private avant = { recette: 0, servis: 0, vue: '' }
 
   constructor() {
     this.dessus.add(this.envols.groupe)
     this.gens = Array.from({ length: NOMBRE }, (_, i) => {
       const corps = groupe(this.groupe)
       fusionner(personnage(corps, ...TENUES[i % TENUES.length])).rotation.y = 0
+      corps.scale.setScalar(1.45)
       const glace = groupe(corps, 0.2, 0.55, 0.3)
       cornet(glace, 0, 0, 0, 0.42, ['#ffb3c1', '#fff1b8'])
       fusionner(glace)
       const bulle = new THREE.Sprite()
-      bulle.scale.setScalar(0.95)
+      bulle.scale.setScalar(1.1)
       this.dessus.add(bulle)
       corps.visible = bulle.visible = false
       return { corps, glace, bulle, client: null, boules: 0, libre: true, cible: new THREE.Vector3(), pas: i }
@@ -70,15 +71,15 @@ export class Clients {
     return this.envols.enMouvement || this.gens.some(g => !g.libre && g.corps.position.distanceToSquared(g.cible) > 1e-4)
   }
 
-  actualiser(etat: Etat): void {
+  actualiser(etat: Etat, vue: string): void {
     const lieu = LIEUX[etat.chapitre]
-    const reprise = this.avant.chapitre !== etat.chapitre // partie chargée : la file est déjà en place
+    const reprise = this.avant.vue !== vue // partie chargée ou autre point de vente : la file est déjà en place
     if (reprise) for (const g of this.gens) this.liberer(g)
     const j = etat.journee
     const file = j?.file ?? []
     const id = (c: Client, i: number) => c.id ?? -1 - i
     const presents = new Set(file.map(id))
-    const servi = (j?.clientsServis ?? 0) > this.avant.servis
+    const servi = !reprise && (j?.clientsServis ?? 0) > this.avant.servis
     const gain = (j?.recette ?? 0) - this.avant.recette
     let premier = servi
     // ceux qui ne sont plus dans la file s'en vont : le premier est servi, les autres sont fâchés
@@ -87,8 +88,8 @@ export class Clients {
       const p = g.corps.position
       g.glace.visible = premier
       g.cible.set(...(premier ? lieu.content : lieu.fache))
-      if (premier && gain > 0) this.envols.lancer(`+${(gain / 100).toFixed(2).replace('.', ',')} €`, '#2f7f6e', p.x, 2.2, p.z)
-      else if (etat.phase === 'journee') this.envols.lancer('Trop long !', '#c9423f', p.x, 2.2, p.z)
+      if (premier && gain > 0) this.envols.lancer(`+${(gain / 100).toFixed(2).replace('.', ',')} €`, '#2f7f6e', p.x, 2.8, p.z)
+      else if (etat.phase === 'journee') this.envols.lancer('Trop long !', '#c9423f', p.x, 2.8, p.z)
       premier = false
       g.client = null
       g.bulle.visible = false
@@ -112,7 +113,7 @@ export class Clients {
       g.bulle.material = envie(c.parfum, c.boules, humeur)
       g.bulle.visible = true
     })
-    this.avant = { recette: j?.recette ?? 0, servis: j?.clientsServis ?? 0, chapitre: etat.chapitre }
+    this.avant = { recette: j?.recette ?? 0, servis: j?.clientsServis ?? 0, vue }
   }
 
   private liberer(g: Personne): void {
@@ -142,7 +143,7 @@ export class Clients {
         if (g.client === null) return this.liberer(g)
         attendre(g.corps, t, i)
       }
-      g.bulle.position.set(p.x, 1.95, p.z)
+      g.bulle.position.set(p.x, 2.55, p.z)
     })
   }
 

@@ -43,7 +43,7 @@ export function App({ synchro }: { synchro: Synchro }) {
 
   const aide = useAideLabo(pret && etat.chapitre === 2)
   const page = etat.chapitre === 1 && onglet === 'labo' ? 'vente' : onglet // nouvelle partie
-  useEffect(() => { if (onglet === 'labo') useRegard.setState({ camion: false }) }, [onglet])
+  useEffect(() => { useRegard.setState(onglet === 'labo' ? { labo: true, vue: 'boutique' } : { labo: false }) }, [onglet])
 
   if (!pret) return <p className="chargement">Chargement…</p>
   const Ecran = page === 'vente' ? ECRANS[etat.phase] : page === 'labo' ? null : PAGES[page]

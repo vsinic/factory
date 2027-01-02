@@ -90,7 +90,8 @@ section .ligne { margin-top: 6px; }
 .evenement { background: #fbe3b0; border-radius: 12px; padding: 8px 12px; line-height: 21px; font-size: 15px; }
 .coup { background: #f5b83d; } .sous { display: block; }
 
-.regard { flex: none; align-self: flex-start; display: flex; gap: 4px; padding: 4px; }
+.regard { flex: none; align-self: flex-start; display: flex; gap: 4px; padding: 4px; max-width: 100%; overflow-x: auto; }
+.regard button { flex: none; }
 .regard button { background: none; font-size: 14px; padding: 4px 10px; }
 .regard button[aria-pressed='true'] { background: #2f7f6e; color: #fff; }
 .choix.parfums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
