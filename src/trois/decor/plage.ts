@@ -6,7 +6,7 @@ import { dune, ganivelle, h, nappe, oyat, pinLandais, planches, socle } from './
 
 export function decorPlage(): THREE.Group {
   const g = groupe(null)
-  socle(g, '#f1d9a6')
+  socle(g, '#fbf3db')
   // L'océan, en trois bleus, avec ses rouleaux.
   nappe(g, [[-8.45, -6.45], [-3.6, -6.45], [-4.4, -3], [-3.3, 0.5], [-4.6, 3.6], [-3.9, 6.45], [-8.45, 6.45]], 0.1, '#7fd8d0', 0.04, { roughness: 0.1 })
   nappe(g, [[-8.45, -6.45], [-4.8, -6.45], [-5.5, -2], [-4.7, 1.5], [-5.8, 6.45], [-8.45, 6.45]], 0.1, '#55bfd0', 0.07)

@@ -44,7 +44,7 @@ function platane(g: THREE.Object3D, x: number, z: number, e = 1) {
   const a = groupe(g, x, 0, z); a.scale.setScalar(e)
   boite(a, 0.9, 0.12, 0.9, '#9a6b47', 0, 0.06, 0, 0.02)
   cylindre(a, 0.11, 0.17, 1.9, '#d9cbb8', 0, 0.95, 0)
-  for (const [dx, y, dz, r] of [[0, 2.35, 0, 0.75], [0.5, 2.1, 0.2, 0.5], [-0.5, 2.15, -0.1, 0.55], [0.05, 2.85, -0.1, 0.45]]) feuillage(a, r, '#7ba56a', dx, y, dz)
+  for (const [dx, y, dz, r] of [[0, 2.35, 0, 0.75], [0.5, 2.1, 0.2, 0.5], [-0.5, 2.15, -0.1, 0.55], [0.05, 2.85, -0.1, 0.45]]) feuillage(a, r, dx, y, dz, 0.65)
 }
 function etal(g: THREE.Object3D, x: number, z: number, toit: string, marchandise: string[], a = 0) {
   const e = groupe(g, x, 0, z, a)

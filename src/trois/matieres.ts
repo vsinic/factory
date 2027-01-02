@@ -1,15 +1,13 @@
 // Les matières de l'affiche : des aplats à deux tons. Les couleurs sont ensuite ramenées aux encres (effets.ts).
 import * as THREE from 'three'
+import { ENCRER } from './encres'
 
 type Options = THREE.MeshToonMaterialParameters
 const cache = new Map<string, THREE.MeshToonMaterial>()
-/** Les touffes d'oyats, trop fines pour être cernées d'un trait. */
-const SANS_TRAIT = ['#9fae5c', '#c2bf6e']
-
 let tons: THREE.DataTexture | undefined
 function deuxTons(): THREE.DataTexture {
   if (tons) return tons
-  tons = new THREE.DataTexture(new Uint8Array([110, 255]), 2, 1, THREE.RedFormat)
+  tons = new THREE.DataTexture(new Uint8Array([190, 255]), 2, 1, THREE.RedFormat)
   tons.needsUpdate = true
   return tons
 }
@@ -21,7 +19,8 @@ export function mat(couleur: string, options: Options = {}): THREE.MeshToonMater
   const p: Options = { color: couleur, gradientMap: deuxTons(), ...options }
   if (p.transparent) p.depthWrite = false
   const m = new THREE.MeshToonMaterial(p)
-  m.userData = { sansTrait: SANS_TRAIT.includes(couleur) }
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', ENCRER) }
+  m.customProgramCacheKey = () => 'encres'
   cache.set(cle, m)
   return m
 }

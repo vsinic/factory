@@ -109,7 +109,7 @@ export class Monde {
       this.toile.dataset.taille = taille
       this.rendu.setPixelRatio(this.finesse.ratio)
       this.rendu.setSize(l, h)
-      this.effets.redimensionner(Math.floor(l * this.finesse.ratio), Math.floor(h * this.finesse.ratio), this.finesse.ratio)
+      this.effets.redimensionner(Math.floor(l * this.finesse.ratio), Math.floor(h * this.finesse.ratio))
     }
     this.cadrage.placer(l, h, zone)
     this.zone = zone

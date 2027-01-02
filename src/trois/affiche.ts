@@ -1,52 +1,37 @@
-// L'image finale façon affiche de 1960 : encres limitées, points d'imprimerie, grain, traits et grand soleil.
+// L'image finale façon affiche de voyage : aplats sans traits, ciel bleu pâle, soleil jaune, nuages plats.
 export const SOMMETS = 'varying vec2 uv0; void main(){ uv0 = uv; gl_Position = vec4(position.xy, 0., 1.); }'
+
+const vec = (h: string) => `vec3(${[0, 2, 4].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(',')})`
 
 export const FRAGMENT = `
 precision highp float;
-uniform sampler2D couleur, normales, profondeur;
+uniform sampler2D couleur;
 uniform vec2 taille;
-uniform float finesse, traits, gris;
+uniform float gris;
 varying vec2 uv0;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float bruit(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-float bord(vec2 uv){
-  vec2 d = 1.1 * finesse / taille; float z = texture2D(profondeur, uv).r; vec3 n = texture2D(normales, uv).rgb; float r = 0.;
-  for (int i = 0; i < 4; i++) {
-    vec2 o = i == 0 ? vec2(d.x, 0) : i == 1 ? vec2(-d.x, 0) : i == 2 ? vec2(0, d.y) : vec2(0, -d.y);
-    r = max(r, step(.0018, abs(texture2D(profondeur, uv+o).r - z)));
-    r = max(r, step(.45, length(texture2D(normales, uv+o).rgb - n)));
-  }
-  return r;
+/* un nuage : des bosses posées sur un dessous bien plat */
+float nuage(vec2 p, vec2 c, float t){
+  vec2 q = (p - c) / t;
+  float d = min(min(length(q) - 1., length(q - vec2(1.2, -.25)) - .75), length(q + vec2(1.15, .35)) - .65);
+  d = min(d, max(abs(q.x) - 3.2, abs(q.y + .68) - .16));
+  return step(d, 0.) * step(-.84, q.y);
+}
+float mouette(vec2 p, vec2 c, float t){
+  vec2 q = (p - c) / t; q.x = abs(q.x);
+  return step(abs(q.y - .45 * sin(q.x * 3.14159)), .14 * (1. - q.x * .6)) * step(q.x, 1.);
 }
 vec3 ciel(vec2 uv){
-  vec2 c = vec2(.84, .80); float rapport = taille.x / taille.y;
-  vec2 d = vec2((uv.x - c.x) * rapport, uv.y - c.y);
-  float s = length(d), rayon = .11 * min(rapport, 1.);
-  vec3 fond = mix(vec3(.95,.72,.27), vec3(.70,.72,.66), gris);
-  if (s < rayon) return mix(vec3(.91,.36,.22), vec3(.93,.90,.82), gris);
-  if (s > rayon * 1.25 && mod(atan(d.y, d.x) * 9., 2.) < 1.) fond = mix(fond, vec3(.93,.62,.30), .55 * (1. - gris));
-  return fond;
-}
-vec3 encre(vec3 c){
-  vec3 p[10];
-  p[0]=vec3(.96,.91,.78); p[1]=vec3(.91,.36,.22); p[2]=vec3(.96,.71,.24); p[3]=vec3(.13,.36,.45); p[4]=vec3(.36,.66,.62);
-  p[5]=vec3(.20,.17,.22); p[6]=vec3(.55,.62,.33); p[7]=vec3(.93,.62,.48); p[8]=vec3(.58,.35,.22); p[9]=vec3(.73,.84,.76);
-  vec3 s = mix(vec3(dot(c, vec3(.3,.6,.1))), c, 1.18);
-  float d = 9.; vec3 r = c;
-  for (int i = 0; i < 10; i++) { vec3 e = s - p[i]; float v = dot(e*e, vec3(.3,.5,.2)); if (v < d) { d = v; r = p[i]; } }
-  return r;
+  float rapport = taille.x / taille.y;
+  vec2 p = vec2(uv.x * rapport, uv.y);
+  vec3 fond = mix(${vec('b6dbf7')}, vec3(.70,.74,.77), gris);
+  if (length(p - vec2(.84 * rapport, .81)) < .09 * min(rapport, 1.)) fond = mix(${vec('ffc800')}, fond, gris * .9);
+  float n = max(nuage(p, vec2(.70 * rapport, .775), .03), nuage(p, vec2(.17 * rapport, .70), .022));
+  fond = mix(fond, vec3(.95,.98,.99), n);
+  float m = max(mouette(p, vec2(.80 * rapport, .69), .022), max(mouette(p, vec2(.90 * rapport, .66), .015), mouette(p, vec2(.86 * rapport, .63), .013)));
+  return mix(fond, vec3(1.), m);
 }
 void main(){
-  vec2 px = uv0 * taille / finesse;
   vec4 t = texture2D(couleur, uv0);
   vec3 c = pow(max(t.rgb / max(t.a, .001), 0.), vec3(1./2.2));
-  float l = dot(c, vec3(.3,.6,.1));
-  c = mix(ciel(uv0), encre(c), t.a);
-  vec2 q = mat2(.866, .5, -.5, .866) * px;
-  float point = length(fract(q / 6.) - .5);
-  if (t.a > .5 && point < (1. - l) * .42 - .08) c *= .74;
-  c *= .94 + .09 * bruit(px / 1.6);
-  if (traits > .5) c = mix(c, vec3(.20,.17,.22), bord(uv0) * .42);
-  gl_FragColor = vec4(c, 1.);
+  gl_FragColor = vec4(mix(ciel(uv0), c, t.a), 1.);
 }`

@@ -4,9 +4,23 @@ import { ajouter, boite, boule, cylindre, fusionner, groupe } from '../formes'
 import { camionnette, parasol, personnage } from './elements'
 import { h, nappe, oyat, pinLandais, planches, socle } from './outils'
 
+/** La grande résidence blanche aux toits orange, au bord du lac. */
+function residence(g: THREE.Object3D, x: number, z: number) {
+  const r = groupe(g, x, 0, z)
+  r.scale.setScalar(1.3)
+  for (const [dx, l, h0, mur] of [[-1.5, 1.6, 1.5, '#ffffff'], [0.2, 2, 1.8, '#ffffff'], [1.85, 1.3, 1.3, '#fbe1cf']] as const) {
+    boite(r, l, h0, 1, mur, dx, h0 / 2, 0, 0)
+    boite(r, l + 0.12, 0.28, 1.12, '#ff9469', dx, h0 + 0.14, 0, 0)
+    boite(r, l * 0.6, 0.16, 0.9, '#ff9469', dx, h0 + 0.34, 0, 0)
+    for (let i = 0; i < Math.floor(l / 0.32); i++) for (let y = 0.3; y < h0 - 0.15; y += 0.38) {
+      boite(r, 0.15, 0.18, 0.04, i % 3 ? '#33555e' : '#8e3434', dx - l / 2 + 0.22 + i * 0.32, y, 0.52, 0)
+    }
+  }
+}
+
 export function decorLac(): THREE.Group {
   const g = groupe(null)
-  socle(g, '#a9c77f')
+  socle(g, '#fbf3db')
   const eau = (dz: number): [number, number][] => [[-8.45, -6.45], [8.4, -6.45], [8.4, -3.7 + dz], [4.5, -2.5 + dz], [0, -2.3 + dz], [-3, -1.9 + dz], [-4.6 + dz, 0.2], [-5.4 + dz, 3], [-8.45, 4.2 + dz]]
   nappe(g, eau(0.55), 0.1, '#f1d9a6', 0.04, undefined, 3)
   nappe(g, eau(0), 0.1, '#7fd8d0', 0.07, { roughness: 0.08 }, 3)
@@ -33,12 +47,23 @@ export function decorLac(): THREE.Group {
     cylindre(p, 0.02, 0.02, 1, '#9a6b47', 0.24, 0.5, 0).rotation.z = 0.2
   }
   const voile = groupe(g, -7, 0.1, -4.6, 0.5)
-  boite(voile, 0.5, 0.22, 1.4, '#3b6fa8', 0, 0.1, 0, 0.14)
+  boite(voile, 0.5, 0.22, 1.4, '#ffffff', 0, 0.1, 0, 0.14)
   cylindre(voile, 0.025, 0.025, 1.6, '#9a6b47', 0, 0.9, 0)
   const forme = new THREE.Shape()
   forme.moveTo(0, 0); forme.lineTo(0.75, 0); forme.lineTo(0, 1.3)
   ajouter(voile, new THREE.ShapeGeometry(forme), '#fff8ec', 0.02, 0.35, 0, { side: THREE.DoubleSide }).rotation.y = Math.PI / 2
   planches(g, -5, 1.6, 2.2, 1, 0.14)
+  residence(g, 5.7, -5.7)
+  // La baigneuse au bonnet jaune, et la bronzeuse sur son transat.
+  cylindre(g, 0.14, 0.11, 0.38, '#141414', -6.4, 0.28, 2.2).scale.z = 0.6
+  boule(g, 0.13, '#d69e88', -6.4, 0.6, 2.2); boule(g, 0.135, '#ffc800', -6.4, 0.68, 2.18)
+  const transat = groupe(g, -5.2, 0, 5.4, 0.35)
+  boite(transat, 1.6, 0.08, 0.6, '#33555e', 0, 0.3, 0, 0.03)
+  boite(transat, 0.6, 0.08, 0.6, '#33555e', -0.95, 0.5, 0, 0.03).rotation.z = -0.75
+  for (const dx of [-0.6, 0.6]) boite(transat, 0.08, 0.3, 0.6, '#bd9462', dx, 0.14, 0, 0.02)
+  boite(transat, 0.55, 0.18, 0.28, '#ee3b3b', -0.2, 0.43, 0, 0.5)
+  boite(transat, 0.7, 0.11, 0.2, '#d69e88', 0.4, 0.4, 0, 0.5)
+  boule(transat, 0.15, '#d69e88', -0.62, 0.68, 0); boule(transat, 0.165, '#141414', -0.68, 0.73, -0.02)
   // La berge : chemin, tables, pins. La place de la file reste dégagée.
   nappe(g, [[-5, 6.45], [-3.6, 4.8], [-0.4, 4], [2, 3.9], [5, 4.2], [8.4, 3.2], [8.4, 4.4], [5.2, 5.3], [2.2, 5], [0, 5.3], [-2.2, 6], [-3.2, 6.45]], 0.1, '#d9cbb8', 0.02)
   camionnette(g, 0.2, -0.55)

@@ -23,7 +23,7 @@ export const socle = (p: P, sol: string) => {
   boite(p, 16.7, 0.9, 12.7, '#c99b6d', 0, -1.55, 0, 0.3)
 }
 export function dune(p: P, x: number, z: number, lx: number, hy: number, lz: number) {
-  boule(p, 1, '#f1d9a6', x, -0.05, z).scale.set(lx, hy, lz)
+  boule(p, 1, '#fbf3db', x, -0.05, z).scale.set(lx, hy, lz)
   for (let i = 0; i < 40; i++) {
     const a = h() * 7, r = Math.sqrt(h()) * 0.8
     oyat(p, x + Math.cos(a) * r * lx, z + Math.sin(a) * r * lz, hy * Math.sqrt(1 - r * r) - 0.1)
@@ -50,13 +50,20 @@ export function planches(p: P, x: number, z: number, l: number, d: number, y = 0
     boite(p, sensX ? 0.3 : l, 0.1, sensX ? d : 0.3, i % 3 ? '#d99a4e' : '#c99b6d', x + (sensX ? t : 0), y, z + (sensX ? 0 : t), 0.02)
   }
 }
-/** Pin maritime : tronc haut et penché, houppier en plateau. */
+/** Pin du lac : tronc tortueux à deux bruns, branches, larges houppiers plats. */
 export function pinLandais(p: P, x: number, z: number, e = 1) {
   const g = groupe(p, x, 0, z)
   g.scale.setScalar(e)
-  const t = cylindre(g, 0.09, 0.17, 2.7, '#9a6b47', 0.1, 1.3, 0)
-  t.rotation.z = -0.08
-  for (const [a, b, c, r] of [[0.25, 2.85, 0, 0.75], [0.75, 2.6, 0.25, 0.45], [-0.3, 2.6, -0.25, 0.5], [0.2, 3.15, 0.1, 0.45]]) feuillage(g, r, '#4f7f5c', a, b, c, 0.5)
+  const branche = (pts: [number, number, number][], r: number, c: string) => {
+    const courbe = new THREE.CatmullRomCurve3(pts.map(v => new THREE.Vector3(...v)))
+    ajouter(g, new THREE.TubeGeometry(courbe, 14, r, 7), c, 0, 0, 0)
+  }
+  branche([[0, 0, 0], [0.3, 0.9, 0], [0.12, 1.9, 0.05], [0.45, 2.9, 0]], 0.12, '#6e3b29')
+  branche([[0.2, 0.8, 0], [-0.25, 1.6, 0.1], [-0.6, 2.4, -0.1]], 0.07, '#ad735e')
+  branche([[0.15, 1.8, 0.05], [0.75, 2.2, 0.2], [1.05, 2.55, 0.25]], 0.055, '#ad735e')
+  feuillage(g, 1, 0.5, 3.05, 0)
+  feuillage(g, 0.65, -0.65, 2.5, -0.1)
+  feuillage(g, 0.5, 1.15, 2.62, 0.25)
 }
 export function fanions(p: P, a: THREE.Vector3, b: THREE.Vector3) {
   const couleurs = ['#ef6f6c', '#fff8ec', '#3f8f6b', '#f5b83d', '#3b6fa8']

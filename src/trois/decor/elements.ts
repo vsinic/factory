@@ -34,7 +34,7 @@ export function pin(p: Parent, x: number, z: number, echelle = 1): void {
   g.scale.setScalar(echelle)
   cylindre(g, 0.13, 0.19, 1.9, '#9a6b47', 0, 0.95, 0)
   for (const [a, b, c, r] of [[0, 2.05, 0, 0.85], [0.5, 1.8, 0.2, 0.55], [-0.45, 1.85, -0.2, 0.6]]) {
-    feuillage(g, r, '#4f7f5c', a, b, c, 0.62)
+    feuillage(g, r, a, b, c)
   }
 }
 
